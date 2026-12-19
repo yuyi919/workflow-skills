@@ -1,6 +1,7 @@
 ---
 name: brainstorming
-description: "用户要求 brainstorming、头脑风暴、探索产品方向或比较多种设计方案时使用。适合目标尚不清晰、需要从使用场景推导可行方案的任务。"
+description: "头脑风暴（brainstorming）、探索需求或比较设计方案（design alternatives）时使用。已有确定方案只需执行或专门检验假设时跳过。"
+license: MIT
 ---
 
 # 从想法到可验证的设计
@@ -36,4 +37,8 @@ description: "用户要求 brainstorming、头脑风暴、探索产品方向或�
 - 从使用者角度走一遍正常路径和一个失败场景，再检查实现者是否还要猜测关键行为。先用现有证据补齐缺口，只把会改变结果且无法查证的问题交回用户。
 - 用户要求设计文档时，沿用项目已有的文档约定。没有约定时按任务范围提供独立草案。仅讨论设计时停在方案阶段，避免把建议写成已获批准的决定。
 
-参考 [Superpowers 的 Brainstorming](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming) · [MIT 许可](references/LICENSE.md)
+当目标、关键取舍和验收场景足以区分方案，且剩余问题不会改变推荐时，停止发散。只要灵感时，给出有差异的候选即可。
+
+用户还想挑战选定方案时，可参考 `grilling`。项目已使用 Backlog.md 且需要登记或跟踪时，可参考 `backlog-workflow`。讨论本身不触发建单。
+
+参考 [Superpowers 的 Brainstorming](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming) · [MIT 许可](LICENSE)

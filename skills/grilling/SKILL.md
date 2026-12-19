@@ -1,6 +1,7 @@
 ---
 name: grilling
-description: "用户要求 grill me、grill-with-docs、连续追问、挑战假设或对已有方案做压力测试时使用。先核实事实，再按决策依赖分轮提问，找出会改变方案的分歧。"
+description: "用户要求 grill-me、grill me、grill-with-docs、连续追问或挑战已有方案的假设（stress-test a plan）时使用。仅征集创意或执行明确改动时跳过。"
+license: MIT
 ---
 
 # 追问已有方案
@@ -32,4 +33,6 @@ description: "用户要求 grill me、grill-with-docs、连续追问、挑战假
 
 用户要求 grill-with-docs 时，随结论整理术语和重要取舍。沿用项目已有词汇表和决策记录格式，找不到时在回复里提供简短草案。词条写明适用场景和含义，决策记录写明约束、备选、选择和代价。未确认的提议单独列出。
 
-参考 [Matt Pocock 的 Grilling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) · [MIT 许可](references/LICENSE.md)
+若分歧源于业务术语或上下文边界，可参考 `domain-modeling` 核对定义，再回到原问题。
+
+参考 [Matt Pocock 的 Grilling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) · [MIT 许可](LICENSE)

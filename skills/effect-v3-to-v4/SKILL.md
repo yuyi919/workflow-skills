@@ -1,72 +1,40 @@
 ---
 name: effect-v3-to-v4
-description: Use this skill when migrating a codebase from Effect v3 to Effect v4, upgrading `effect` or any `@effect/*` package across the v3/v4 boundary.
+description: "将 Effect v3 项目升级到 v4（migration, breaking changes），核对 effect 和 @effect/* 的包合并与 API 替换。普通 v4 开发无需迁移。"
 license: MIT
 ---
 
-# Effect v3 to v4 Migration
+# Effect v3 迁移到 v4
 
-Drive an Effect v3 → v4 migration from the generated migration reference that ships in the Effect repo. Every rename, removal, and signature change is answered by upstream data — do not guess replacements.
+## 确认基线与上游版本
 
-## Prepare the migration
+记录各消费包的实际版本、目标版本和现有检查结果。先查找已核实来源和版本的 [Effect 源码](https://github.com/Effect-TS/effect)。`MIGRATION.md` 和生成的映射表位于上游仓库，业务项目和 npm 包不一定包含这些文件。
 
-Record the resolved versions and baseline the existing checks. Identify the target v4 release and check the version of each workspace consumer. Use the [canonical Effect repository](https://github.com/Effect-TS/effect) at the target release and the previous v3 source for comparison. Verify the origin and versions of any local copies. If a checkout is stale, use a separate scratch directory or browse upstream without touching existing files. An old `effect-smol` checkout may lack the generated migration guide.
-
-Paths below refer to the upstream v4 source tree, never the consuming project. Locate the migration index and the generated reference in the matching revision. If missing, consult the closest available upstream migration guide and verify every replacement in the installed target release.
-
-1. Review the migration index and apply the repository-level package changes below.
-2. Run the project's type-check and group failures by symbol or module. For each, search the generated reference, inspect the relevant guide and confirm the target signature.
-3. Update call sites in small groups and rerun checks. Keep track of resolved mappings and unresolved behavior changes.
-
-## Reading Order
-
-1. **Front-load `MIGRATION.md` once**.
-2. **`migration/v3-to-v4.md` — the first stop for every API.** The generated reference covers every removed or changed API. Search it (see below); never read it whole.
-3. **A per-topic guide** (`migration/*.md`) when the mapping implies a rewrite rather than a rename — e.g. `Context.Tag` → `Context.Service` is a structural change, not a symbol swap. Reach these on demand from the `MIGRATION.md` index, not front-loaded.
-4. **v4 source** (`packages/*/src/`) to confirm a replacement's real signature before writing code against it.
-5. **v3 source** (matching the original release) as escalation only — for when unsure about the old v3 semantics.
-
-## Never Read the Reference Doc Whole
-
-**This is the single most important rule in this skill.** `migration/v3-to-v4.md` is ~17,000 lines / ~350k tokens. Reading it in one pass blows the context window and takes the migration with it.
-
-Always search it and read only matched lines plus surrounding context. The file has four sections — **Import Map**, **No Counterpart Imports**, **Removed Modules**, and **API Reference** (one `` ### `<v3 module path>` `` heading per module). Entries are grep-able one-liners of the form `` - `Old.symbol` -> `New.symbol`: <rationale> ``, and removals are explicit `` -> `none` `` entries with a stated alternative.
-
-Concrete recipes:
+已有对应检出时，将 `EFFECT_REPO` 指向其根目录。否则可在临时目录浅克隆。以下为 POSIX shell 示例，先将版本换为目标版本，并确认标签存在。
 
 ```sh
-# Look up a specific v3 symbol
-rg -n 'AnthropicTokenizer\.layer' migration/v3-to-v4.md
-
-# Read a whole module's section via its heading
-rg -n -A 40 '^### `@effect/platform/FileSystem`' migration/v3-to-v4.md
-
-# Resolve a v3 import path in the Import Map
-rg -n '^@effect/platform/FileSystem ' migration/v3-to-v4.md
-
-# List every module section for a package
-rg -n '^### `@effect/cluster/' migration/v3-to-v4.md
+version=4.2.1
+scratch=$(mktemp -d) && EFFECT_REPO="$scratch/effect" &&
+git clone --depth 1 --branch "effect@$version" https://github.com/Effect-TS/effect.git "$EFFECT_REPO"
 ```
 
-Look up APIs as you encounter them, one search at a time. A miss in the Import Map is not a dead end — check the **Removed Modules** and **No Counterpart Imports** sections before concluding anything.
+先读该版本的迁移索引，再按需搜索映射表，避免整份加载。若标签或文件不可用，可在线查看对应提交或最接近的迁移指南，用目标包的实际声明和源码复核，注明缺口。
 
-## Repo-Level Changes
+```sh
+guide="$EFFECT_REPO/migration/v3-to-v4.md"
+rg -n 'AnthropicTokenizer\.layer' "$guide"
+rg -n '^@effect/platform/FileSystem ' "$guide"
+rg -n -A 12 '^### `@effect/platform/FileSystem`' "$guide"
+rg -n '^### `@effect/cluster/' "$guide"
+```
 
-Faithful per-API lookup alone still yields a broken `package.json`. Handle these once, up front:
+查不到导入时继续查 `Removed Modules`、`No Counterpart Imports` 和具体 API 条目。遇到 `none` 时阅读替代方案。涉及结构变化（例如 `Context.Tag` 到 `Context.Service`）时，从迁移索引进入专题指南，必要时对照原 v3 实现。
 
-- **Package consolidation.** `@effect/platform`, `@effect/rpc`, `@effect/cluster`, and others merged into the core `effect` package. Remove them from `package.json` and rewrite their imports per the Import Map. Packages that remain separate (`@effect/platform-*`, `@effect/sql-*`, `@effect/ai-*`, `@effect/opentelemetry`, `@effect/atom-*`, `@effect/vitest`, …) stay as dependencies. The consolidated v3 packages (including `@effect/sql` and `@effect/cli`) still have npm `latest` tags pointing to `0.x`; remove them rather than bumping everything to `latest`.
-- **Version alignment.** Use the agreed stable 4.x release. All Effect ecosystem packages share one version number in v4, so every remaining `effect` / `@effect/*` dependency must use that same matching version.
-- **Module paths and stability.** GA imports use paths such as `effect/http`, `effect/rpc`, and `effect/ai/LanguageModel`. Stability is declared by JSDoc tags, not an import-path segment: `@stability unstable` APIs may receive breaking changes in minor releases, and `@stability experimental` APIs may receive them in patch releases.
-  If migrating code that targeted a beta or RC with `effect/unstable/<module>` imports, drop the `unstable` segment (for example, `effect/unstable/http` → `effect/http`). There are no compatibility exports for the old paths; moving a module does not stabilize its API.
+## 按依赖顺序迁移
 
-## Hard Prohibitions
-
-- **Never reintroduce a v3-shaped compatibility layer.** Writing a `v3-compat.ts` that re-exports old names makes type errors vanish and permanently freezes the codebase between versions. Migrate call sites to the v4 API.
-- **No `any`, no `as` casts** to silence a post-migration type error. Such an error is usually evidence the replacement has a different shape; casting deletes that information. Go back to the reference or the v4 source.
-- **No invented APIs.** Every replacement must trace to the reference doc, a topic guide, or the v4 source.
-
-## Verify behavior
-
-Run the affected workspace type-checks, tests and builds. Exercise resource cleanup, error handling, and serialization across affected clients and services. Compare failures with the baseline and preserve the project's acceptance criteria. Report the selected versions, replacements that required code changes, check results and remaining gaps.
+1. 按映射表处理包合并。`@effect/platform`、`@effect/rpc`、`@effect/cluster` 等已合入 `effect`。核对所有调用方后移除已合并的直接依赖。平台、驱动和框架适配包如 `@effect/platform-node`、`@effect/sql-pg`、`@effect/vitest` 仍单独发布，按官方版本表与目标 `effect` 对齐。
+2. 按模块和符号归类类型错误，逐组修改并复查。若还混有早期 v4 路径，核对导出后将 `effect/unstable/http` 等迁至 `effect/http`。模块路径变化不代表稳定性变化，关注 JSDoc 的 `@stability` 标记。
+3. 不猜替换 API，不用 `any`、断言或模拟旧接口的兼容层隐藏类型错误。保留尚未解决的行为差异清单。
+4. 对消费包执行类型检查、测试和构建。覆盖资源回收、类型化失败与跨端序列化。与迁移前结果对照，报告版本、关键替换、实测结果和未验证项。
 
 Adapted from [Effect-TS/skills at 155c50c](https://github.com/Effect-TS/skills/blob/155c50c911f9c99c294ef8a4461981c5bbe6453e/skills/effect-v3-to-v4/SKILL.md) under the [MIT license](LICENSE).

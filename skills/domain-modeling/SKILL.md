@@ -1,6 +1,7 @@
 ---
 name: domain-modeling
-description: "用于领域建模、统一业务术语、辨析同名概念、划分限界上下文、维护词汇表或记录架构决策（ADR）。仅沿用已有词汇阅读代码时无需启动。"
+description: "用于领域建模（domain modeling）、统一业务术语、辨析同名概念、划分限界上下文（bounded contexts）、维护词汇表或记录架构决策（ADR）。仅沿用已有词汇阅读代码时跳过。"
+license: MIT
 ---
 
 # 从业务场景校准领域模型
@@ -34,4 +35,6 @@ description: "用于领域建模、统一业务术语、辨析同名概念、划
 
 最后用一个正常场景和一个反例复述结论，检查不同读者能否据此预测同一结果。
 
-参考 [Matt Pocock 的 Domain Modeling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/domain-modeling) · [MIT 许可](references/LICENSE.md)
+若术语已明确，剩余分歧在于如何选择方案，可参考 `brainstorming` 比较方向，或用 `grilling` 检验既有方案。
+
+参考 [Matt Pocock 的 Domain Modeling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/domain-modeling) · [MIT 许可](LICENSE)

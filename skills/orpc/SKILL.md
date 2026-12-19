@@ -1,6 +1,6 @@
 ---
 name: orpc
-description: "Build and debug oRPC v2 APIs across TypeScript servers and clients. Use for procedures, middleware, RPCHandler, RPCLink, typed errors, contract boundaries and the official @orpc/effect integration with Effect v4."
+description: "开发或排查 oRPC v2 类型安全 API（procedures, middleware, RPCHandler, RPCLink, typed errors），包括 Effect v4 集成。仅适用于 v2，独立契约和 REST 文档按需深入。"
 license: MIT
 ---
 

@@ -29,7 +29,10 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 # 查看技能
 npx skills add yuyi919/workflow-skills --list
 
-# 只安装两个全栈开发技能
+# 交互选择技能和宿主，省略 -a 时由 CLI 检测或提示选择
+npx skills add yuyi919/workflow-skills -g
+
+# 示例：只为 Codex 安装两个全栈开发技能
 npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
 
 # 或将全部技能全局安装到 Codex
@@ -38,6 +41,8 @@ npx skills add yuyi919/workflow-skills -g -a codex --skill '*' -y
 # 只更新从此仓库安装的全局技能
 npx skills update -g --source yuyi919/workflow-skills -y
 ```
+
+`-a` 用于指定宿主，可按需换成 `claude-code` 等受支持的名称。先运行 `npx skills --help` 核对当前 CLI 的选项。
 
 如果之前从其他来源安装过同名技能，请先用 `npx skills list -g` 核对，按需选择安装范围，避免覆盖已有版本。
 
@@ -51,7 +56,9 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 ## 新增与验证
 
-在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 name 和说明触发条件的 description。技能自带的资料放在技能目录的 `references/` 下，使用相对链接。
+在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 `name`，用双引号包裹 `description`。写清适用任务、关键术语和容易混淆的边界。主文档保留决策步骤，长示例放在技能目录的 `references/` 下，以相对链接引用。单独安装时也应能找到所需信息。
+
+改编第三方技能时，注明来源和版本，按原许可保留版权声明。当前采用 MIT 许可的技能在各自根目录附 `LICENSE`，并声明 `license: MIT`。许可按技能分别标注，不能据此推定未标注内容的授权范围。
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 

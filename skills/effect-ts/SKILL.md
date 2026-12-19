@@ -1,6 +1,6 @@
 ---
 name: effect-ts
-description: "Set up or use Effect v4 in TypeScript projects. Use for Effect.gen, services, layers, typed errors, schemas, runtime boundaries, shared full-stack packages, and testing Effect code. Check the installed release before using v4 APIs."
+description: "使用 Effect v4 进行 TypeScript 开发、服务注入、类型化错误、Schema 和资源管理（services, layers, typed errors, testing）。跨主版本迁移另用 effect-v3-to-v4。"
 license: MIT
 ---
 
@@ -13,7 +13,32 @@ license: MIT
 3. 解析当前包使用的 `effect` 安装位置。若该发行包包含 `AGENTS.md`，先通读其中的官方编程指南，再按需查阅它链接的示例。找不到指南时，搜索该版本的类型声明、源码和测试，或查阅 [Effect 官方仓库](https://github.com/Effect-TS/effect) 对应版本。不要假定依赖被提升到仓库根目录，也无需改写项目说明文件。
 4. 确认模块导出与稳定性标记。v4 正式版中部分模块的导入路径与早期测试版不同，升级前检查实际导出和 JSDoc 的 `@stability`。
 
-## 划分全栈边界
+## 以下仅适用于 Effect v4
+
+`@stability unstable` 允许在次版本引入破坏性变更，`experimental` 在补丁版本也可能变化。升级时核对实际用到的导出与签名。
+
+最小示例展示服务接口、程序和入口的分工。测试时可替换 `Directory` 实现，无需启动外部服务。
+
+```ts
+import { Context, Effect, Layer } from "effect"
+
+class Directory extends Context.Service<Directory, {
+  lookup: (id: string) => Effect.Effect<string | undefined>
+}>()("example/Directory") {}
+
+const lookup = Effect.gen(function* () {
+  const directory = yield* Directory
+  return yield* directory.lookup("42")
+})
+
+const testLayer = Layer.succeed(Directory, {
+  lookup: id => Effect.succeed(id === "42" ? "Ada" : undefined)
+})
+const result = await Effect.runPromise(Effect.provide(lookup, testLayer))
+if (result !== "Ada") throw new Error("Lookup failed")
+```
+
+### 划分全栈边界
 
 - 共享包只导出跨环境可用的领域类型、Schema 和纯逻辑。对外部输入做运行时解码，区分编码后的传输格式与解码后的领域值。验证日期、缺失字段和异常输入在实际序列化后的行为。
 - 用 `Effect.gen` 组织局部流程。复用函数可按追踪需求选 `Effect.fn("name")` 或 `Effect.fnUntraced`。检查 `Effect.Effect<A, E, R>` 的成功值、可预期失败及尚未提供的服务。保留可处理的错误类型，避免把所有异常都转成同一种业务失败。

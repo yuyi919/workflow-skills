@@ -1,154 +1,22 @@
 ---
 name: orpc-openapi
-description: "Serve or document oRPC procedures as REST APIs with OpenAPIHandler, routing metadata, OpenAPI specification generation and OpenAPILink. Use oRPC v2 APIs."
+description: "通过 oRPC v2 提供 REST 接口、生成 OpenAPI 规范或接入 OpenAPIHandler 和 OpenAPILink。仅使用 RPC 传输时跳过。"
 license: MIT
 ---
 
-# oRPC over OpenAPI
+# oRPC v2 的 REST 与 OpenAPI 接入
 
-oRPC procedures speak two protocols from one router: the RPC protocol (`RPCHandler`/`RPCLink`) and plain OpenAPI HTTP (`OpenAPIHandler`/`OpenAPILink`). This skill covers the OpenAPI side. For core builder, middleware, context, and client concepts, load the `orpc` skill; for contract-first workflows with `@orpc/contract`, load the `orpc-contract` skill.
+## 从 HTTP 行为确定配置
 
-Confirm signatures in the [oRPC v2 documentation](#full-documentation) and the installed packages.
+1. 在 `os` 或 `oc` 上用 `.meta(openapi(...))` 约定方法、路径、状态码。路径参数要与输入 Schema 对应。明确挂载前缀和路由前缀，避免重复拼接。
+2. 确认路径、查询、请求体如何合并。需要区分来源时使用 detailed 模式。路径与查询参数通常以字符串到达，按 Schema 决定是否需要转换。
+3. 用运行环境对应的 `OpenAPIHandler` 挂载实现。与 RPC 共用路由时分开前缀，未命中的请求交回宿主。
+4. 使用 `OpenAPILink` 时提供运行时契约，核对日期等非 JSON 值的返回类型。用 `OpenAPIGenerator` 输出规范。如使用 [Effect v4 Schema](https://orpc.dev/docs/integrations/effect#json-schema-converter)，给生成器注册来自 `@orpc/effect` 的 `EffectSchemaToJsonSchemaConverter`。
+5. 请求实际端点并检查无效输入和错误状态。对照生成的规范验证方法、路径、状态码与示例响应。若已挂载文档插件，再访问配置的规范地址。
 
-When using [Effect v4 schemas](https://orpc.dev/docs/integrations/effect#json-schema-converter), register `EffectSchemaToJsonSchemaConverter` from `@orpc/effect` with the spec generator. Verify the generated schemas and example payloads.
+## 按任务查阅
 
-## Routing
-
-A procedure defaults to `POST` with a path derived from the router structure (`planet.create` becomes `POST /planet/create`). Override with `openapi` metadata, on server (`os`) and contract (`oc`) builders alike:
-
-```ts
-import { openapi } from '@orpc/openapi'
-import { os } from '@orpc/server'
-import { z } from 'zod'
-
-const getPlanet = os
-  .meta(openapi({ method: 'GET', path: '/planets/{id}', successStatus: 200 }))
-  .input(z.object({ id: z.string() }))
-  .handler(async ({ input }) => ({ id: input.id, name: 'Earth' }))
-```
-
-- Path params: put `{id}` in `path` and the same key as a required field in the input schema. Use `{+path}` for catch-all segments that may contain `/`.
-- `prefix` prepends a path to a procedure or a whole router: `os.meta(openapi({ prefix: '/api/v2' })).router({...})`. Always set a `prefix` on lazy routers so lazy loading only triggers for relevant requests.
-- Merging across repeated `.meta(openapi(...))` calls: `prefix` and `tags` concatenate, `method`/`path`/`successStatus` last-wins, and setting a field to `undefined` resets it to the default.
-- `successStatus` defaults to `200` and must be below 400.
-
-For direct routing without `.meta(openapi(...))`, enable the `.route` extension with a side-effect import in a module that always runs at startup (base builder file or server entry):
-
-```ts
-import '@orpc/openapi/extensions/route'
-
-const ping = os.route({ method: 'GET', path: '/ping' }).handler(async () => 'pong')
-```
-
-## Input and output mapping
-
-Compact mode (default): path params merge with query params or the request body depending on the HTTP method, so `GET /planets/earth?q=life` yields input `{ id: 'earth', q: 'life' }`. The handler's return value becomes the response body with status `successStatus`.
-
-Set `inputStructure: 'detailed'` in the metadata to receive `{ params, query, headers, body }` instead (define only the fields you need in the input schema). Set `outputStructure: 'detailed'` to return `{ status?, headers?, body? }` and vary the status per response.
-
-Query strings and form data are decoded with bracket notation (fetch `openapi/bracket-notation` before designing schemas for nested query input; its limits are not guessable):
-
-- Repeated keys become arrays: `?color=red&color=blue` gives `['red', 'blue']`; `color[]=red` pushes too.
-- `[number]` targets an array index; `[key]` targets an object property: `?filter[status]=active` gives `{ filter: { status: 'active' } }`.
-- It cannot represent empty objects or arrays, root-level arrays, or objects whose keys are all numbers, and query/form values always arrive as strings (or files, in form data).
-
-Override decoding per parameter with `paramsStyles` (`'primitive'`, `'comma-delimited-array'`, `'comma-delimited-object'`) and `queryStyles` (those plus `'array'`, `'json'`, and space/pipe-delimited variants). Use `requestBodyHint`/`responseBodyHint` (`'json'`, `'form-data'`, `'event-stream'`, `'octet-stream'`, `'file'`, ...) when headers alone cannot tell the parser how to handle the body, for example a raw `ReadableStream` upload.
-
-## Serving: OpenAPIHandler
-
-Import from the adapter subpath (`@orpc/openapi/fetch`, `@orpc/openapi/node`, ...):
-
-```ts
-import { SmartCoercionHandlerPlugin } from '@orpc/json-schema'
-import { OpenAPIHandler } from '@orpc/openapi/fetch'
-import { ZodToJsonSchemaConverter } from '@orpc/zod'
-
-const handler = new OpenAPIHandler(router, {
-  plugins: [new SmartCoercionHandlerPlugin({ converters: [new ZodToJsonSchemaConverter()] })],
-})
-
-export async function fetch(request: Request): Promise<Response> {
-  const { matched, response } = await handler.handle(request, { prefix: '/api', context: {} })
-  return matched ? response : new Response('Not Found', { status: 404 })
-}
-```
-
-`OpenAPIHandler` coexists with `RPCHandler`: both accept the same router, so mount them on different prefixes (for example `/api` and `/rpc`) and try each in turn, returning the first `matched` response.
-
-Smart Coercion: query, path, and form values arrive as strings, so add `SmartCoercionHandlerPlugin` whenever input schemas expect non-string types from those sources. It coerces schema-driven, lossless conversions only (`'123'` to `123`, `'true'`/`'on'` to `true`, ISO strings to `Date`, arrays to `Set`/`Map` via `x-native-type`) and leaves ambiguous values untouched. Skip it when you already coerce in the schema or performance is critical; it adds runtime overhead.
-
-Other handler options: `interceptors`/`routingInterceptors`/`clientInterceptors` for logging and error mapping, `filter` to exclude procedures from matching, and `errorStatuses` plus `errorResponseBodyEncoder` to customize error responses (by default `ORPCError` codes map to statuses via `COMMON_ERROR_STATUSES`, for example `NOT_FOUND` to 404).
-
-## Calling: OpenAPILink
-
-`OpenAPILink` calls an OpenAPI-shaped oRPC API (or any spec-compliant server) through a typesafe client. It needs the contract or router type to know each procedure's route:
-
-```ts
-import { createORPCClient } from '@orpc/client'
-import type { RouterContractClient } from '@orpc/contract'
-import type { JsonifiedClient } from '@orpc/openapi'
-import { OpenAPILink } from '@orpc/openapi/fetch'
-
-const link = new OpenAPILink(contract, {
-  origin: 'https://api.example.com',
-  url: '/api',
-  headers: ({ context }) => ({
-    authorization: context?.token ? `Bearer ${context.token}` : undefined,
-  }),
-})
-
-const client: JsonifiedClient<RouterContractClient<typeof contract>> = createORPCClient(link)
-```
-
-With a router instead of a contract, type the client as `JsonifiedClient<RouterClient<typeof router>>` (`RouterClient` from `@orpc/server`). `JsonifiedClient` exists because OpenAPI serialization is one-way: a `Date` returns as a string. Add `SmartCoercionLinkPlugin` from `@orpc/json-schema` (same converters, first argument is the contract) to restore native types on responses, then drop the `JsonifiedClient` wrapper from the client type.
-
-To ship a contract to clients without bundling server code, minify it to JSON and import it with a cast; the flow is in the `orpc-contract` skill under "Ship the contract".
-
-## Spec document and interactive docs
-
-`OpenAPIGenerator` turns a router or contract into an OpenAPI 3.2 document (pass any `3.1.x` or `3.0.x` `version` for tools that stop at an older version; `QUERY` procedures need 3.2). `OpenAPIReferenceHandlerPlugin` serves the spec at `/spec.json` and a Scalar UI at `/` under the handler prefix (change with `specPath`/`docsPath`, or set `provider: 'swagger'` for Swagger UI):
-
-```ts
-import { OpenAPIGenerator } from '@orpc/openapi'
-import { OpenAPIReferenceHandlerPlugin } from '@orpc/openapi/plugins'
-import { ZodToJsonSchemaConverter } from '@orpc/zod'
-
-const generator = new OpenAPIGenerator({ converters: [new ZodToJsonSchemaConverter()] })
-
-const handler = new OpenAPIHandler(router, {
-  plugins: [
-    new OpenAPIReferenceHandlerPlugin({
-      spec: () =>
-        generator.generate(router, {
-          base: {
-            info: { title: 'Planet API', version: '1.0.0' },
-            servers: [{ url: '/api' }], // absolute URL in production
-          },
-        }),
-    }),
-  ],
-})
-```
-
-Enrich the document through `openapi` metadata: `operationId`, `summary`, `description`, `tags`, `successDescription`, and a `spec` callback that receives the generated operation object and returns an extended one (security requirements, extra responses). Write `spec` and `base` as OpenAPI 3.2 objects even when generating 3.1 or 3.0; the generator downgrades the whole document. Converters also exist for Valibot (`@orpc/valibot`) and ArkType (`@orpc/arktype`); schemas without a matching converter fall back to Standard JSON Schema conversion.
-
-Verify the wiring before declaring success: request `/spec.json` under the handler prefix and one routed endpoint, and confirm the method, path, and status you configured.
-
-## Contract-first
-
-Contract-first workflows belong to the `orpc-contract` skill: defining the shape with `oc` from `@orpc/contract`, implementing it with `implement` from `@orpc/server`, consuming the contract from clients, shipping it as minified JSON, and generating it from an existing OpenAPI spec with Hey API. On the OpenAPI side a contract behaves exactly like a router: attach routes with `.meta(openapi({...}))` on `oc` as shown in [Routing](#routing), serve the implemented router with `OpenAPIHandler` as usual, generate the spec document from the contract directly, and give `OpenAPILink` the contract as its runtime value.
-
-## Full documentation
-
-Use the current [official oRPC documentation](https://orpc.dev) and match API signatures to the project dependencies.
-
-- https://orpc.dev/llms.txt : index of every page with descriptions
-- https://orpc.dev/llms-full.txt : the entire docs in one file (large; prefer single pages)
-- Append `.md` to any docs URL for that page's exact source markdown (for example https://orpc.dev/docs/openapi/routing.md)
-
-Pages to fetch when you need details beyond this skill:
-
-- OpenAPI: `openapi/routing`, `openapi/input-and-output-mapping`, `openapi/bracket-notation`, `openapi/serializer`, `openapi/handler`, `openapi/link`, `openapi/specification`, `openapi/scalar`
-- Plugins: `plugins/smart-coercion`, `plugins/openapi-reference`
+- [路由、处理器、客户端与规范生成示例](references/v2.md)
+- [输入输出映射](https://orpc.dev/docs/openapi/input-and-output-mapping.md)和[规范生成](https://orpc.dev/docs/openapi/specification.md)
 
 Adapted from [middleapi/orpc at 79f3ed7](https://github.com/middleapi/orpc/blob/79f3ed7a22da11af8f0c4457142270c5fae6c3a0/skills/orpc-openapi/SKILL.md) under the [MIT license](LICENSE).
