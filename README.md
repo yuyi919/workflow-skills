@@ -2,6 +2,25 @@
 
 在这里维护跨项目工作流。每个开发环境全局安装一次，业务仓库只保留项目规则和专属技能。
 
+## 选择技能
+
+| 场景 | 技能 | 适用范围 |
+| --- | --- | --- |
+| 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
+| 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
+| 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
+| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，命令示例基于 1.57.4 |
+| 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
+| 使用 Effect | [effect-ts](skills/effect-ts/SKILL.md) | 在项目中接入和使用 Effect v4 |
+| 升级 Effect | [effect-v3-to-v4](skills/effect-v3-to-v4/SKILL.md) | 将已有 v3 项目迁移至 v4 |
+| 构建类型安全 API | [orpc](skills/orpc/SKILL.md) | oRPC v2、服务端过程、客户端与 Effect v4 集成 |
+| 契约先行 | [orpc-contract](skills/orpc-contract/SKILL.md) | 独立定义契约并让实现和客户端共享类型 |
+| 提供 REST API | [orpc-openapi](skills/orpc-openapi/SKILL.md) | HTTP 路由、OpenAPI 文档和验证 |
+
+前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配，来源和许可随各技能分发。
+
+oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
+
 ## 使用
 
 安装前请确保环境中有 Node.js、npx 和 Git。
@@ -10,22 +29,21 @@
 # 查看技能
 npx skills add yuyi919/workflow-skills --list
 
-# 全局安装到 Codex
+# 只安装两个全栈开发技能
+npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
+
+# 或将全部技能全局安装到 Codex
 npx skills add yuyi919/workflow-skills -g -a codex --skill '*' -y
 
 # 只更新从此仓库安装的全局技能
 npx skills update -g --source yuyi919/workflow-skills -y
 ```
 
+如果之前从其他来源安装过同名技能，请先用 `npx skills list -g` 核对，按需选择安装范围，避免覆盖已有版本。
+
 全局锁文件由 CLI 在用户目录维护。更新按需执行。新增技能用 add 安装。只安装一个技能时，将 `'*'` 换成技能名。临时云环境可在环境初始化时执行安装命令。
 
-## 技能与迁移
-
-[backlog-workflow](skills/backlog-workflow/SKILL.md) 适用于已采用 Backlog.md 的仓库，覆盖查重、计划、依赖、执行、验收和归档。命令示例基于 1.57.4。
-
-[vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) 覆盖 Vite+ 的配置、升级、任务编排、缓存验证、测试、构建和 CI。按项目锁定的版本核对命令。
-
-### 迁移已有技能
+## 迁移已有技能
 
 1. 迁移前对照项目内同名技能，将项目专有规则保留在现有项目文档中，例如仓库根目录的 `AGENTS.md`（如有）。
 2. 将指向本地 SKILL.md 的固定路径替换为按名称引用。确认团队和云环境均能加载全局技能，再移除项目中的同名副本，避免覆盖全局版本。
