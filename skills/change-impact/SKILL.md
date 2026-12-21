@@ -1,6 +1,6 @@
 ---
 name: change-impact
-description: "分析代码、Schema、API 契约、共享包导出或异步流程改动的变更影响面（blast radius, regression risk），找出静态搜索看不到的回归风险并用真实代码验证核心安全前提。仅做代码风格审查用 code-quality-review，修已知缺陷用 regression-testing，方案假设压测用 grilling。"
+description: "分析代码、Schema、API 契约、共享包导出或异步流程改动的变更影响面（blast radius, regression risk），找出静态搜索看不到的回归风险，并按授权范围验证关键安全前提。仅做代码风格审查用 code-quality-review，修已知缺陷用 regression-testing，方案假设压测用 grilling。"
 license: MIT
 ---
 

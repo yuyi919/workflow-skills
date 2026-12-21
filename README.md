@@ -18,7 +18,7 @@
 | 提供 REST API | [orpc-openapi](skills/orpc-openapi/SKILL.md) | HTTP 路由、OpenAPI 文档和验证 |
 | 理解代码与追溯决策 | [codebase-exploration](skills/codebase-exploration/SKILL.md) | 只读梳理子系统机制（How/Where）与历史设计理由（Why） |
 | 设计复杂 TS 类型 | [typescript-design](skills/typescript-design/SKILL.md) | 判别联合、构造性建模、按场景选择 Effect Schema 或 Zod、消除类型逃逸 |
-| 评估改动影响面 | [change-impact](skills/change-impact/SKILL.md) | 找出静态搜索看不到的回归风险，并按授权范围验证关键前提 |
+| 评估改动影响面 | [change-impact](skills/change-impact/SKILL.md) | 找出静态搜索看不到的回归风险，并按授权范围验证关键安全前提 |
 | 复现并修复缺陷 | [regression-testing](skills/regression-testing/SKILL.md) | 构造最小失败反例、定位根因与行为回归验证 |
 | 审查代码质量 | [code-quality-review](skills/code-quality-review/SKILL.md) | 单次改动或 PR diff 的只读审查与授权整改 |
 | 治理重复失误与规则文档 | [repo-guardrails](skills/repo-guardrails/SKILL.md) | 将反复出现的工程失误升级为架构/类型/Lint/测试门禁，精简冗余指令文档 |

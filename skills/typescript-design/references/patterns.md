@@ -8,7 +8,7 @@
 type User = { readonly id: string; readonly name: string }
 
 // 反例允许 loading 和 error 同时出现。只有业务上互斥时才改用下方联合。
-interface LooseRequestState {
+export interface LooseRequestState {
   loading: boolean
   data?: User
   error?: string
@@ -64,6 +64,8 @@ export class TimeRange {
     this.#endMs = endMs
   }
 
+  get startMs() { return this.#startMs }
+  get endMs() { return this.#endMs }
   get durationMs() { return this.#endMs - this.#startMs }
 }
 ```
@@ -76,13 +78,13 @@ export class TimeRange {
 import { Schema } from "effect"
 
 const UserId = Schema.String.check(Schema.isMinLength(1)).pipe(Schema.brand("UserId"))
-const UserSchema = Schema.Struct({
+export const UserSchema = Schema.Struct({
   id: UserId,
   role: Schema.Literals(["admin", "member"]),
 })
 
-type User = typeof UserSchema.Type
-const decodeUser = Schema.decodeUnknownEffect(UserSchema)
+export type User = typeof UserSchema.Type
+export const decodeUser = Schema.decodeUnknownEffect(UserSchema)
 // 对接 Standard Schema 消费方（如 oRPC）时：Schema.toStandardSchemaV1(UserSchema)
 ```
 
@@ -91,12 +93,12 @@ const decodeUser = Schema.decodeUnknownEffect(UserSchema)
 ```ts
 import * as z from "zod"
 
-const UserSchema = z.object({
+export const UserSchema = z.object({
   id: z.string().min(1),
   role: z.enum(["admin", "member"]),
 })
 
-type User = z.infer<typeof UserSchema>
+export type User = z.infer<typeof UserSchema>
 // 预期失败属于正常分支时用 UserSchema.safeParse(input)
 ```
 
@@ -105,8 +107,8 @@ type User = z.infer<typeof UserSchema>
 ```ts
 import * as z from "zod"
 
-type User = { id: string; name: string }
-const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() })
+export type User = { id: string; name: string }
+export const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() })
 ```
 
 ## 5. 守卫必须验证整个声明
