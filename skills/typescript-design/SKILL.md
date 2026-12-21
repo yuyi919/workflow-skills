@@ -10,18 +10,18 @@ license: MIT
 
 ## Schema 库按场景选型
 
-外部输入（HTTP/RPC 载荷、`JSON.parse`、环境变量、文件、数据库、IPC/消息通道）一律先视为 `unknown`，在入口用单一 Schema 解码并推导 TypeScript 类型，禁止手工维护容易漂移的“Schema + 同构接口 + 手写守卫”三份副本：
+从当前包和消费方出发，核对已有契约、运行环境、公开依赖和浏览器产物。将未经验证的外部数据视为 `unknown`，在对应边界解码并推导类型，避免同时维护同构接口、Schema 和手写守卫。
 
-1. **优先使用 Effect `Schema`**：项目已采用 Effect，或需要双向编解码（区分传输格式、领域值与持久化格式）、Brand 约束和类型化错误时，优先用 Effect v4 `Schema`；对接 Standard Schema 生态（如 oRPC）时用 `Schema.toStandardSchemaV1` 或 `@orpc/effect/extensions/schema`。
-2. **特定场景优先使用 Zod**：当目标生态/插件仅支持 Zod 或对 Zod 支持最好（如部分 OpenAPI 代码生成器、表单/AI SDK 插件、或非 Effect 独立包与存量 Zod 仓库）时，优先使用 Zod，不要为了统一强行引入 Effect。
-3. **单一边界原则**：不在同一边界混用两套 Schema 库；通用库边界优先接受 Standard Schema（`StandardSchemaV1`），避免绑定单一实现。
+1. 已使用 Effect v4 的领域包或服务需要双向编解码、Brand 或类型化错误时，优先考虑 Effect Schema。接入 oRPC v2 可用 `Schema.toStandardSchemaV1` 或 `@orpc/effect/extensions/schema`。服务端使用 Effect 不要求前端或独立 SDK 同时引入。
+2. 已有 Zod 契约或依赖特定 Zod 插件时沿用 Zod。通用工具只需要调用校验器时，考虑接受 Standard Schema。需要反向编码时另行确认编码能力。
+3. 每条业务约束保留一个权威定义。外部 SDK 与内部领域模型使用不同库时，通过显式适配器转换，分别验证传输格式和领域约束，覆盖转换失败与往返行为。
 
 ## 核心规则表
 
 | 规则 | 约束 |
 | --- | --- |
 | 判别联合 | 用单一字面量判别字段（如 `_tag` 或 `kind`，同模块保持一致）表达互斥状态，消灭相互依赖的布尔与可选字段袋。 |
-| 构造性建模 | 直接构造无法产生非法值的形状：非空用 `[T, ...T[]]`、成对用 `[T, T][]`、时间段用 `start` + `durationMs`，而非靠注释维持不变量。 |
+| 构造性建模 | 直接构造无法产生非法值的形状：非空用 `[T, ...T[]]`、成对用 `[T, T][]`、时间段通过校验起止顺序和数值范围的构造函数生成，而非靠注释维持不变量。 |
 | 最简全函数类型（停止规则） | **不要盲目收紧一切类型。** 当所有操作在 `T[]` 上都是全函数时（如 `sum`），保持 `T[]`；只有宽松类型迫使调用方写 `!`、`as` 或“理论上不会发生”的抛错时，才收紧为 `NonEmpty<T>` 或放宽返回值为 `T \| undefined`。 |
 | Branded types | 仅在同为原始类型但容易混用（如 `UserId` vs `SessionId`）时加 Brand；在边界一次性校验生成，禁止用 `as` 伪造。 |
 | 窄化优先级 | 判别联合 `switch`/`if` > `in` > `typeof`/`instanceof` > 类型守卫 > 校验后的 `as`。 |
