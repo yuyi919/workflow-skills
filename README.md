@@ -65,7 +65,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 `name`，用双引号包裹 `description`。写清适用任务、关键术语和容易混淆的边界。主文档保留决策步骤，长示例放在技能目录的 `references/` 下，以相对链接引用。单独安装时也应能找到所需信息。
 
-改编第三方技能时，注明来源和版本，按原许可保留版权声明。当前采用 MIT 许可的技能在各自根目录附 `LICENSE`，并声明 `license: MIT`。许可按技能分别标注，不能据此推定未标注内容的授权范围。
+每个技能在自己的根目录附带 `LICENSE`，并在 YAML 文件头声明 `license: MIT`。改编第三方技能时注明来源与版本，保留原许可和版权声明。
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
@@ -74,3 +74,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 ```sh
 npx skills add . --list
 ```
+
+## 许可
+
+本项目采用 [MIT 许可](LICENSE)。第三方改编技能的上游版权声明和许可文本随各技能独立分发。

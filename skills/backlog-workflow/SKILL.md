@@ -1,6 +1,7 @@
 ---
 name: backlog-workflow
 description: "仅在已采用 Backlog.md 的项目中，用 CLI 查重、管理草稿与任务（task tracking）、拆分依赖、记录计划与决策、验收交接和归档。涉及需协调的需求或缺陷时，即使没有任务编号也先查已有记录。只读问答和评审仅查询。"
+license: MIT
 ---
 
 # 用 Backlog.md 跟踪工作
@@ -72,3 +73,5 @@ backlog task create "标题" -d "问题、触发场景与范围" --ac "可验证
 - 并行时核对 `git status -sb` 和各工作树分工。尽量串行建单和分发 ID，各自只更新所领任务。分支检查无法保证分配不冲突。合并前核对 ID、来源分支和差异。受托提交时只包含本次相关记录与改动。
 - 仅在用户要求后归档。用 `backlog task list -s Done --plain` 确认范围，逐项核对状态并运行 `backlog task archive TASK-N`。核对归档前后 ID、内容与未完成项，运行 `backlog doctor`，不顺带调整搁置项。
 - 归档记录只读，保留 ID、状态和关联。归档的前置项仍须为 Done 才算满足依赖。确需恢复时用 `backlog task restore TASK-N`，回读原状态再编辑。永久删除会移除关联，日常收尾不使用。
+
+[MIT 许可](LICENSE)
