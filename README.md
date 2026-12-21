@@ -16,8 +16,15 @@
 | 构建类型安全 API | [orpc](skills/orpc/SKILL.md) | oRPC v2、服务端过程、客户端与 Effect v4 集成 |
 | 契约先行 | [orpc-contract](skills/orpc-contract/SKILL.md) | 独立定义契约并让实现和客户端共享类型 |
 | 提供 REST API | [orpc-openapi](skills/orpc-openapi/SKILL.md) | HTTP 路由、OpenAPI 文档和验证 |
+| 理解代码与追溯决策 | [codebase-exploration](skills/codebase-exploration/SKILL.md) | 只读梳理子系统机制（How/Where）与历史设计理由（Why） |
+| 设计复杂 TS 类型 | [typescript-design](skills/typescript-design/SKILL.md) | 判别联合、构造性建模、按场景选择 Effect Schema 或 Zod、消除类型逃逸 |
+| 评估改动影响面 | [change-impact](skills/change-impact/SKILL.md) | 找出静态搜索看不到的回归风险，并用实跑代码证明核心安全前提 |
+| 复现并修复缺陷 | [regression-testing](skills/regression-testing/SKILL.md) | 构造最小失败反例、定位根因与行为回归验证 |
+| 审查代码质量 | [code-quality-review](skills/code-quality-review/SKILL.md) | 单次改动或 PR diff 的只读审查与授权整改 |
+| 治理重复失误与规则文档 | [repo-guardrails](skills/repo-guardrails/SKILL.md) | 将反复出现的工程失误升级为架构/类型/Lint/测试门禁，精简冗余指令文档 |
+| 核查性能测试数据 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | 性能实验、加速比与回归数据的七问可信度门禁 |
 
-前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配，来源和许可随各技能分发。
+前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配；代码探索、TypeScript 类型设计、变更影响分析、回归测试、代码审查、仓库门禁与性能核查技能改编自 [pstack](https://github.com/backnotprop/pstack)（`b504150`，MIT 许可），来源和许可随各技能分发。
 
 oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
 
