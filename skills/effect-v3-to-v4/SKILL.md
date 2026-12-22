@@ -28,6 +28,8 @@ rg -n -A 12 '^### `@effect/platform/FileSystem`' "$guide"
 rg -n '^### `@effect/cluster/' "$guide"
 ```
 
+PowerShell 下可用 `$EFFECT_REPO = Join-Path $env:TEMP ([guid]::NewGuid().ToString())` 作为临时克隆目标，设置 `$version` 后单独运行上面的 `git clone`。用 `$guide = Join-Path $EFFECT_REPO 'migration/v3-to-v4.md'` 定位指南，搜索示例为 `Select-String -LiteralPath $guide -Pattern 'AnthropicTokenizer\.layer' -CaseSensitive -Context 0,12`。
+
 查不到导入时继续查 `Removed Modules`、`No Counterpart Imports` 和具体 API 条目。遇到 `none` 时阅读替代方案。涉及结构变化（例如 `Context.Tag` 到 `Context.Service`）时，从迁移索引进入专题指南，必要时对照原 v3 实现。
 
 ## 按依赖顺序迁移

@@ -16,12 +16,22 @@
 | 构建类型安全 API | [orpc](skills/orpc/SKILL.md) | oRPC v2、服务端过程、客户端与 Effect v4 集成 |
 | 契约先行 | [orpc-contract](skills/orpc-contract/SKILL.md) | 独立定义契约并让实现和客户端共享类型 |
 | 提供 REST API | [orpc-openapi](skills/orpc-openapi/SKILL.md) | HTTP 路由、OpenAPI 文档和验证 |
+| 理解代码与追溯决策 | [codebase-exploration](skills/codebase-exploration/SKILL.md) | 只读梳理子系统机制（How/Where）与历史设计理由（Why） |
+| 设计复杂 TS 类型 | [typescript-design](skills/typescript-design/SKILL.md) | 判别联合、构造性建模、按场景选择 Effect Schema 或 Zod、消除类型逃逸 |
+| 评估改动影响面 | [change-impact](skills/change-impact/SKILL.md) | 找出静态搜索看不到的回归风险，并按授权范围验证关键安全前提 |
+| 复现并修复缺陷 | [regression-testing](skills/regression-testing/SKILL.md) | 构造最小失败反例、定位根因与行为回归验证 |
+| 验证独立使用体验 | [user-validation](skills/user-validation/SKILL.md) | 首次使用、入口发现、错误恢复与独立复验，按验收目标选用 |
+| 审查代码质量 | [code-quality-review](skills/code-quality-review/SKILL.md) | 单次改动或 PR diff 的只读审查与授权整改 |
+| 治理重复失误与规则文档 | [repo-guardrails](skills/repo-guardrails/SKILL.md) | 将反复出现的工程失误升级为架构/类型/Lint/测试门禁，精简冗余指令文档 |
+| 核查性能测试数据 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | 核查性能实验与加速比，区分观测、归因和决策 |
 
-前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配，来源和许可随各技能分发。
+前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配；代码探索、TypeScript 类型设计、变更影响分析、回归测试、代码审查、仓库门禁与性能核查技能改编自 [pstack](https://github.com/backnotprop/pstack)（`b504150`，MIT 许可），来源和许可随各技能分发。
 
 oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
 
 ## 使用
+
+每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
 
 安装前请确保环境中有 Node.js、npx 和 Git。
 
@@ -48,6 +58,12 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 全局锁文件由 CLI 在用户目录维护。更新按需执行。新增技能用 add 安装。只安装一个技能时，将 `'*'` 换成技能名。临时云环境可在环境初始化时执行安装命令。
 
+## 按验收目标组合
+
+- 内部重构、契约兼容或已知缺陷修复，按风险做代码审查、影响分析或回归检查即可。
+- 需要证明首次使用者能自行完成任务时，把设计阶段的场景拆成公开任务与私有判据。可选用 `user-validation`，也可由未接触解法的测试者独立操作。没有隔离条件时按实际走查报告，保留独立验证的证据缺口。
+- 交接时沿用项目现有格式，传递场景与起点、产物版本、预期与实测、证据及未决问题。独立试用另记隔离程度、协助时点与发现分类，见[五行交接模板](skills/user-validation/references/scenario.md)。确认缺陷后重放失败路径，需求分歧交由维护者判断。仅在项目已有任务系统且获授权时更新记录。
+
 ## 迁移已有技能
 
 1. 迁移前对照项目内同名技能，将项目专有规则保留在现有项目文档中，例如仓库根目录的 `AGENTS.md`（如有）。
@@ -58,7 +74,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 `name`，用双引号包裹 `description`。写清适用任务、关键术语和容易混淆的边界。主文档保留决策步骤，长示例放在技能目录的 `references/` 下，以相对链接引用。单独安装时也应能找到所需信息。
 
-改编第三方技能时，注明来源和版本，按原许可保留版权声明。当前采用 MIT 许可的技能在各自根目录附 `LICENSE`，并声明 `license: MIT`。许可按技能分别标注，不能据此推定未标注内容的授权范围。
+每个技能在自己的根目录附带 `LICENSE`，并在 YAML 文件头声明 `license: MIT`。改编第三方技能时注明来源与版本，保留原许可和版权声明。
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
@@ -67,3 +83,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 ```sh
 npx skills add . --list
 ```
+
+## 许可
+
+本项目采用 [MIT 许可](LICENSE)。第三方改编技能的上游版权声明和许可文本随各技能独立分发。

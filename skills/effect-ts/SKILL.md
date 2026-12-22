@@ -1,6 +1,6 @@
 ---
 name: effect-ts
-description: "使用 Effect v4 进行 TypeScript 开发、服务注入、类型化错误、Schema 和资源管理（services, layers, typed errors, testing）。跨主版本迁移另用 effect-v3-to-v4。"
+description: "编写、重构或排查 Effect v4 代码（services, layers, typed errors, Schema, resource lifecycle）。跨主版本迁移另用 effect-v3-to-v4；仅做变更影响分析用 change-impact，仅核查性能基准用 benchmark-checklist，仅提及术语的只读问答跳过。"
 license: MIT
 ---
 
@@ -43,6 +43,7 @@ if (result !== "Ada") throw new Error("Lookup failed")
 - 共享包只导出跨环境可用的领域类型、Schema 和纯逻辑。对外部输入做运行时解码，区分编码后的传输格式与解码后的领域值。验证日期、缺失字段和异常输入在实际序列化后的行为。
 - 用 `Effect.gen` 组织局部流程。复用函数可按追踪需求选 `Effect.fn("name")` 或 `Effect.fnUntraced`。检查 `Effect.Effect<A, E, R>` 的成功值、可预期失败及尚未提供的服务。保留可处理的错误类型，避免把所有异常都转成同一种业务失败。
 - 通过 `Context.Service` 描述依赖，用 `Layer` 在入口提供实现。把数据库、文件系统、私有配置和平台适配留在服务端。在应用级作用域管理共享资源，按请求传入用户身份，不能把身份缓存在共享服务中。
+- 并发访问共享可变状态前，优先按请求或实例拆分所有权，其次再串行化；对可能重试、重复投递或中断恢复的写操作，明确定义去重键或非幂等操作的补偿/失败语义。
 - 在宿主调用边界执行 Effect。已有 Promise 框架可以在处理器出口运行已提供依赖的程序。长期复用资源时检查 `ManagedRuntime` 的生命周期与关闭逻辑。在 HTTP 或 RPC 层将预期失败映射到公开错误，避免暴露内部异常。验证请求取消和资源释放。
 
 ## 验证
