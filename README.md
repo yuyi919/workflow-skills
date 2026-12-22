@@ -20,6 +20,7 @@
 | 设计复杂 TS 类型 | [typescript-design](skills/typescript-design/SKILL.md) | 判别联合、构造性建模、按场景选择 Effect Schema 或 Zod、消除类型逃逸 |
 | 评估改动影响面 | [change-impact](skills/change-impact/SKILL.md) | 找出静态搜索看不到的回归风险，并按授权范围验证关键安全前提 |
 | 复现并修复缺陷 | [regression-testing](skills/regression-testing/SKILL.md) | 构造最小失败反例、定位根因与行为回归验证 |
+| 验证独立使用体验 | [user-validation](skills/user-validation/SKILL.md) | 首次使用、入口发现、错误恢复与独立复验，按验收目标选用 |
 | 审查代码质量 | [code-quality-review](skills/code-quality-review/SKILL.md) | 单次改动或 PR diff 的只读审查与授权整改 |
 | 治理重复失误与规则文档 | [repo-guardrails](skills/repo-guardrails/SKILL.md) | 将反复出现的工程失误升级为架构/类型/Lint/测试门禁，精简冗余指令文档 |
 | 核查性能测试数据 | [benchmark-checklist](skills/benchmark-checklist/SKILL.md) | 核查性能实验与加速比，区分观测、归因和决策 |
@@ -29,6 +30,8 @@
 oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
 
 ## 使用
+
+每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
 
 安装前请确保环境中有 Node.js、npx 和 Git。
 
@@ -54,6 +57,12 @@ npx skills update -g --source yuyi919/workflow-skills -y
 如果之前从其他来源安装过同名技能，请先用 `npx skills list -g` 核对，按需选择安装范围，避免覆盖已有版本。
 
 全局锁文件由 CLI 在用户目录维护。更新按需执行。新增技能用 add 安装。只安装一个技能时，将 `'*'` 换成技能名。临时云环境可在环境初始化时执行安装命令。
+
+## 按验收目标组合
+
+- 内部重构、契约兼容或已知缺陷修复，按风险做代码审查、影响分析或回归检查即可。
+- 需要证明首次使用者能自行完成任务时，把设计阶段的场景拆成公开任务与私有判据。可选用 `user-validation`，也可由未接触解法的测试者独立操作。没有隔离条件时按实际走查报告，保留独立验证的证据缺口。
+- 交接时沿用项目现有格式，传递场景或入口、版本、预期与实测、证据及未决问题。确认缺陷后重放失败路径，需求分歧交由维护者判断。仅在项目已有任务系统且获授权时更新记录。
 
 ## 迁移已有技能
 

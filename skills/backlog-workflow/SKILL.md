@@ -63,7 +63,7 @@ backlog task create "标题" -d "问题、触发场景与范围" --ac "可验证
 1. **检查前置条件**。读 `backlog instructions task-execution` 并重新查看任务。可用 `backlog task list -s "To Do" --ready --plain` 筛选，逐项确认依赖已满足。遇到歧义 ID 先运行 `backlog doctor`，避免自行修复。
 2. **开始**。确认授权与分工后用 `backlog task edit TASK-N -s "In Progress"` 开始。未分配且明确需要认领时按项目约定指定负责人。调研后记录实施步骤和验证方式。重大产品、架构或流程决策及明确要求评审的计划，先取得确认。
 3. **记进展**。按[命令参考](references/cli-help.md)追加实测结果与阻塞。评审问题用 `--comment`。发现超范围工作时先确认，不擅自扩大范围或另开任务。
-4. **验证**。读 `backlog instructions task-finalization`。依据已有验收说明、测试脚本或 CI 执行检查并记录环境和证据。交互改动需实际操作，交付制品需检查打包结果和生产入口。
+4. **验证**。读 `backlog instructions task-finalization`。依据已有验收说明、测试脚本或 CI 执行检查并记录环境和证据。交互改动需实际操作，交付制品需检查打包结果和生产入口。仅当验收要求独立使用时，记录场景、产物版本、测试者已知信息、协助与实际结果。可使用已有独立试用证据，无需指定技能。已知步骤的重放不能勾选独立使用项。
 5. **逐项勾选**。回读最新编号，仅勾选证据充分的项，例如 `backlog task edit TASK-N --check-ac 1` 或 `backlog task edit TASK-N --check-dod 1`。缺证据或有阻塞时说明原因并保持开放。
 6. **交付**。仅处理受托子项，每项独立记录计划、验证和总结。全部完成后再验收父项。确认交付符合计划且必要检查和评审通过后，在现有总结后补充交付信息，例如 `backlog task edit TASK-N --append-final-summary "变更、原因、验证与风险" -s Done`。不自动归档。
 7. **回读**。用 `backlog task view TASK-N --plain` 核实状态。Git 项目中将 `backlog_dir` 设为实际数据目录，用 `git status --short -- "$backlog_dir"` 查新文件，`git diff HEAD -- "$backlog_dir"` 查已跟踪记录。报告 ID、实读状态、验证结果和未完成项。
