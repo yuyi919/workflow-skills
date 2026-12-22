@@ -1,6 +1,6 @@
 ---
 name: regression-testing
-description: "缺陷定位、最小反例复现与行为回归测试（bug fix, TDD, regression test）。用户要求先写失败测试、复现并修复缺陷，或缺陷存在明确且低成本的本地验证路径时使用。纯代码审查用 code-quality-review，改动前排查下游影响用 change-impact。"
+description: "缺陷定位、最小反例复现、修复后已知路径重放与行为回归测试（bug fix, TDD, regression test）。用户要求先写失败测试、复现并修复缺陷，或缺陷存在明确且低成本的本地验证路径时使用。仅重放原失败路径时只核实结果。首次使用者不知解法的独立复验用 user-validation。纯代码审查用 code-quality-review，改动前排查下游影响用 change-impact。"
 license: MIT
 ---
 
