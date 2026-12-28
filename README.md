@@ -41,7 +41,7 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 | 验证日志摘要 | [verify-digest](skills/verify-digest/SKILL.md) | 测试或构建输出过长时提取失败证据。包装命令时保留退出码，已有日志只提供线索 |
 | Codex 用量审计 | [codex-usage-audit](skills/codex-usage-audit/SKILL.md) | 明确要求分析 Codex 用量时，在授权范围内统计。本地 Token 和云端操作量分开报告 |
 
-前三项使用 Node.js 22+，增量复审还需要 Git。本地用量审计建议使用 Node.js 26，云端操作量统计需要宿主提供兼容的会话接口。
+前三项已在 Node.js 18.20.4 上验证，增量复审还需要 Git。本地用量审计读取压缩归档需要支持 Zstandard 的 Node.js 22.15+（建议 24 或 26），云端操作量统计需要宿主提供兼容的会话接口。
 
 ## 使用
 
@@ -119,11 +119,13 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
-完整测试需要支持 Zstandard 的 Node.js（建议 26）和 Git。审计测试使用合成记录和模拟接口，无需提供个人会话。提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
+测试需要 Git。建议用 Node.js 24 或 26 运行全套测试。也可用 Node.js 18.20.4 或 Bun（已验证 1.5.0），缺少 Zstandard 支持时仅跳过压缩归档用例。审计测试使用合成记录和模拟接口，无需提供个人会话。提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
 
 ```sh
 npx skills add . --list
-node --test
+node tests/run.mjs
+# 使用 Bun 时，改用以下命令
+# bun tests/run.mjs
 ```
 
 ## 许可

@@ -10,7 +10,7 @@ license: MIT
 
 ## 本地 Token
 
-使用 Node 26。把 `<skill>` 换成本技能目录。参数依次是天数、截止时间和包含 `sessions/` 或 `archived_sessions/` 的 Codex 根目录。默认最近 30×24 小时。固定截止时间，避免本轮审计影响结果。省略第三项会读取 `CODEX_HOME` 或用户目录下的 `.codex`，只在获准审计该位置时使用。
+读取压缩归档（`.jsonl.zst`）需要支持 Zstandard 的 Node.js 22.15+，建议使用 24 或 26。仅有普通 JSONL 时也可使用 Node 18.20.4。把 `<skill>` 换成本技能目录。参数依次是天数、截止时间和包含 `sessions/` 或 `archived_sessions/` 的 Codex 根目录。默认最近 30×24 小时。固定截止时间，避免本轮审计影响结果。省略第三项会读取 `CODEX_HOME` 或用户目录下的 `.codex`，只在获准审计该位置时使用。
 
 以下示例只统计指定样本目录中 2025-02-22 UTC 当天的事件。时间窗含起点、不含终点。统计自然日时指定时区及次日零点。
 

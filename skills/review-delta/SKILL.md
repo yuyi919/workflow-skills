@@ -8,7 +8,7 @@ license: MIT
 
 先确定是已提交分支差异还是当前工作区。两者都要时分别运行。若没有可用脚本，分开查看 `git diff`、`git diff --cached`、`git status --short` 和共同祖先至目标提交的差异。
 
-在仓库根目录使用 Node 22+ 和 Git。先明确审查目标、上次已审 SHA 和验收点。把 `<skill>` 换成本技能路径。
+在仓库根目录使用 Node 18.20.4 或更新版本 和 Git。先明确审查目标、上次已审 SHA 和验收点。把 `<skill>` 换成本技能路径。
 
 ```
 node "<skill>/scripts/delta.mjs" --base HEAD~1

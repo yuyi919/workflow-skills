@@ -8,11 +8,19 @@ license: MIT
 
 先按项目和任务选定检查。脚本只包装已确定的命令或已有日志，不改变验收范围。不能执行脚本时直接跑原命令，单独记退出码、测试数、跳过项和首个可定位错误。
 
-使用 Node 22+。把 `<skill>` 换为本技能目录，沿用项目规定的验证命令和工作目录。只执行已授权的非交互命令，摘要不会自动脱敏，先确认日志可在当前环境展示。
+使用 Node 18.20.4 或更新版本。把 `<skill>` 换为本技能目录，沿用项目规定的验证命令和工作目录。只执行已授权的非交互命令，摘要不会自动脱敏，先确认日志可在当前环境展示。
 
 ```
 node "<skill>/scripts/digest.mjs" -- node --test
 node "<skill>/scripts/digest.mjs" -- pnpm run verify
+```
+
+用 Bun 1.5.0 直接启动脚本时，Bun 会移除脚本路径后的首个 `--`。包装命令时写两个 `--`，让脚本收到一个。仅下游命令使用 Bun 时，Node 启动方式仍只写一个。`--stdin` 直接使用，无需分隔符。
+
+```sh
+bun "<skill>/scripts/digest.mjs" -- -- bun test
+node "<skill>/scripts/digest.mjs" -- bun test
+bun "<skill>/scripts/digest.mjs" --stdin < test.log
 ```
 
 Windows 的 pnpm.cmd 用 PowerShell 固定命令，避免拼接外部文本。

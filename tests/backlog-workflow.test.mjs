@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
+import { setTimeout } from "node:timers/promises"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 
@@ -37,6 +39,19 @@ function inspect(args, data, expected = 0) {
   assert.equal(result.stderr, "")
   return JSON.parse(result.stdout)
 }
+
+test("waits for a complete task list on a slow pipe", async () => {
+  const child = spawn(process.execPath, [script, ...issue])
+  const closed = once(child, "close")
+  let output = ""
+  child.stdout.on("data", chunk => { output += chunk })
+  const input = JSON.stringify(list(entry("T-1", issue[1])))
+  child.stdin.write(input.slice(0, 10))
+  await setTimeout(200)
+  if (child.stdin.writable) child.stdin.end(input.slice(10))
+  assert.equal((await closed)[0], 0)
+  assert.equal(JSON.parse(output).matches[0].id, "T-1")
+})
 
 test("finds every matching task, including Done, once per task and only in the requested repository", () => {
   const tasks = list(

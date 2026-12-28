@@ -1,5 +1,5 @@
 // Optional, read-only checks for Backlog.md 1.57.4 JSON. No repository or network access.
-import { readFileSync } from "node:fs"
+import { json } from "node:stream/consumers"
 
 function requireInput(ok) {
   if (!ok) throw new Error()
@@ -63,7 +63,7 @@ function checkTask(data) {
 try {
   const args = process.argv.slice(2)
   requireInput((args[0] === "--issue" && args.length === 2) || (args[0] === "--check" && args.length === 1))
-  const data = JSON.parse(readFileSync(0, "utf8"))
+  const data = await json(process.stdin)
   requireInput(data.schemaVersion === 1)
   console.log(JSON.stringify(args[0] === "--check" ? checkTask(data) : findIssue(data, args[1])))
 } catch {

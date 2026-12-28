@@ -67,6 +67,7 @@ function classify(p) {
   return "otherTool"
 }
 async function scan(file) {
+  if (file.endsWith(".zst") && !zlib.createZstdDecompress) throw new Error("Zstandard unavailable")
   let stream = fs.createReadStream(file)
   if (file.endsWith(".zst")) stream = pipeline(stream, zlib.createZstdDecompress(), () => {})
   let prevOp = "start",
@@ -197,7 +198,7 @@ for (const dir of ["sessions", "archived_sessions"]) {
   }
   for (const entry of entries) {
     if (!entry.isFile() || !/\.jsonl(\.zst)?$/.test(entry.name)) continue
-    const f = path.join(entry.parentPath, entry.name)
+    const f = path.join(entry.parentPath ?? entry.path, entry.name)
     try {
       if (fs.statSync(f).mtimeMs >= start) await scan(f)
     } catch {

@@ -8,7 +8,7 @@ license: MIT
 
 只读取明确允许的文本路径。输出预算限制回传字符，脚本仍会把每个文件完整读入内存。大文件、路径不明确或环境缺少 Node 时用项目搜索和编辑器行号定向查看，不整库加载。
 
-在目标仓库运行 Node 22+。把下例的 `<skill>` 换成本技能目录。先用 `rg -l` 或 `git diff --name-only` 缩到少量文本文件，避开凭据、依赖目录和生成物。仓库强制通读的文档按原要求读。
+在目标仓库运行 Node 18.20.4 或更新版本。把下例的 `<skill>` 换成本技能目录。先用 `rg -l` 或 `git diff --name-only` 缩到少量文本文件，避开凭据、依赖目录和生成物。仓库强制通读的文档按原要求读。
 
 ```
 node "<skill>/scripts/read.mjs" --find "resolveTarget" --context 4 --budget 4000 -- src/a.ts src/b.ts
