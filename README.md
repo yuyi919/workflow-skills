@@ -10,7 +10,7 @@
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
 | 维护项目技能 | [project-skills-update](skills/project-skills-update/SKILL.md) | 用 npx skills 安装、迁移和更新外部技能，核对项目锁与本地差异 |
-| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，分诊 Issue、区分 Draft 与 Task、并行分派与交接 |
+| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 在已采用 Backlog.md 的项目中查询或维护任务记录，包括分诊、分派、交接和验收核销 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
 | 使用 Effect | [effect-ts](skills/effect-ts/SKILL.md) | 在项目中接入和使用 Effect v4 |
 | 升级 Effect | [effect-v3-to-v4](skills/effect-v3-to-v4/SKILL.md) | 将已有 v3 项目迁移至 v4 |
@@ -71,6 +71,14 @@ npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
 # 更新该来源的全部全局技能
 npx skills update -g --source yuyi919/workflow-skills -y
 ```
+
+## 何时使用 backlog-workflow
+
+`SKILL.md` 说明技能适合处理哪些任务。`AGENTS.md` 规定本仓库哪些工作必须进入任务管理流程。已采用 Backlog.md 的仓库可按需加入以下约定。
+
+> 查询任务记录，或涉及正式任务的认领、建单、状态变更或验收核销时，使用 `backlog-workflow`。日常查阅、分析与临时讨论无需启动任务流程。
+
+例如，单独跑测试、评审 PR 或请多个 Agent 分析架构时，跳过该技能。需要根据测试结果核销任务的 AC/DoD、按任务分派工作或追溯 Backlog 中的决策时再使用。若仓库要求正式开发前必须建单，在本仓库的 `AGENTS.md` 中写明适用范围即可。
 
 ## 按验收目标组合
 
