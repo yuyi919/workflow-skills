@@ -30,6 +30,19 @@
 
 oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
 
+### 上下文与执行效率
+
+前三项推荐给经常处理大文件、反复审查或运行长测试的项目。每项都可单独安装，按当前任务选用。用量审计仅在明确需要时安装。
+
+| 场景 | 技能 | 何时使用 |
+| --- | --- | --- |
+| 限量读取 | [scoped-read](skills/scoped-read/SKILL.md) | 已定位到大文件或多个文件，需要按命中位置、行号或字符预算读取。要求通读时跳过 |
+| 增量复审 | [review-delta](skills/review-delta/SKILL.md) | 有上次已审的 Git 基线，或需区分暂存区与工作区变化。审查结论仍需阅读实际改动 |
+| 验证日志摘要 | [verify-digest](skills/verify-digest/SKILL.md) | 测试或构建输出过长时提取失败证据。包装命令时保留退出码，已有日志只提供线索 |
+| Codex 用量审计 | [codex-usage-audit](skills/codex-usage-audit/SKILL.md) | 明确要求分析 Codex 用量时，在授权范围内统计。本地 Token 和云端操作量分开报告 |
+
+前三项使用 Node.js 22+，增量复审还需要 Git。本地用量审计建议使用 Node.js 26，云端操作量统计需要宿主提供兼容的会话接口。
+
 ## 使用
 
 每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
@@ -39,6 +52,12 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 ```sh
 # 列出上游提供的技能
 npx skills add yuyi919/workflow-skills --list
+
+# 按需保留技能名，例如一起安装三个通用辅助工具
+npx skills add yuyi919/workflow-skills -p -a codex --skill scoped-read review-delta verify-digest --copy --no-gitignore -y
+
+# 仅在需要审计 Codex 用量时另装
+npx skills add yuyi919/workflow-skills -p -a codex --skill codex-usage-audit --copy --no-gitignore -y
 
 # 单独安装维护技能
 npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update --copy --no-gitignore -y
@@ -100,7 +119,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
-提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
+完整测试需要支持 Zstandard 的 Node.js（建议 26）和 Git。审计测试使用合成记录和模拟接口，无需提供个人会话。提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
 
 ```sh
 npx skills add . --list

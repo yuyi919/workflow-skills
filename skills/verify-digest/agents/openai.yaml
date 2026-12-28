@@ -1,0 +1,3 @@
+interface:
+  display_name: "验证日志摘要"
+  short_description: "保留验证命令的退出码与失败线索，压缩重复构建和测试日志"
