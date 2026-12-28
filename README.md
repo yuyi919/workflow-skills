@@ -1,6 +1,6 @@
 # Workflow Skills
 
-在这里维护跨项目工作流。每个开发环境全局安装一次，业务仓库只保留项目规则和专属技能。
+这里维护跨项目工作流。维护者用 `npx skills` 将需要的技能与 `skills-lock.json` 一起提交到使用方仓库。其他人检出后直接使用，无需额外克隆上游或在每次拉取时重装。
 
 ## 选择技能
 
@@ -9,6 +9,7 @@
 | 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
+| 维护项目技能 | [project-skills-update](skills/project-skills-update/SKILL.md) | 用 npx skills 安装、迁移和更新外部技能，核对项目锁与本地差异 |
 | 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，分诊 Issue、区分 Draft 与 Task、并行分派与交接 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
 | 使用 Effect | [effect-ts](skills/effect-ts/SKILL.md) | 在项目中接入和使用 Effect v4 |
@@ -33,30 +34,36 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 
 每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
 
-安装前请确保环境中有 Node.js、npx 和 Git。
+维护者在使用方仓库根目录运行以下示例。需要 Node.js、npx 和 Git。已有同名目录时先核对来源和本地差异，`add` 可能覆盖目录。
 
 ```sh
-# 查看技能
+# 列出上游提供的技能
 npx skills add yuyi919/workflow-skills --list
 
-# 交互选择技能和宿主，省略 -a 时由 CLI 检测或提示选择
-npx skills add yuyi919/workflow-skills -g
-
-# 示例：只为 Codex 安装两个全栈开发技能
-npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
-
-# 或将全部技能全局安装到 Codex
-npx skills add yuyi919/workflow-skills -g -a codex --skill '*' -y
-
-# 只更新从此仓库安装的全局技能
-npx skills update -g --source yuyi919/workflow-skills -y
+# 单独安装维护技能
+npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update --copy --no-gitignore -y
 ```
 
-`-a` 用于指定宿主，可按需换成 `claude-code` 等受支持的名称。先运行 `npx skills --help` 核对当前 CLI 的选项。
+已采用 Backlog.md 的项目如果希望两项一起安装，可以改用下面这条命令。
 
-如果之前从其他来源安装过同名技能，请先用 `npx skills list -g` 核对，按需选择安装范围，避免覆盖已有版本。
+```sh
+npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update backlog-workflow --copy --no-gitignore -y
+```
 
-全局锁文件由 CLI 在用户目录维护。更新按需执行。新增技能用 add 安装。只安装一个技能时，将 `'*'` 换成技能名。临时云环境可在环境初始化时执行安装命令。
+`-p` 选择项目范围。`-a codex` 可按宿主调整。审查实际安装的完整目录和锁记录，再一起提交。锁只记录已安装的版本，后续检查和更新由维护者按需发起。可直接委托“用 `project-skills-update` 只读检查这个项目的技能来源、可用更新和本地差异”。
+
+```sh
+# 已有锁记录的单项检查。先确认命中了目标，保留本地改动
+npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json
+```
+
+空结果不能证明已是最新。核对来源、名称、锁中的跟踪分支和本地差异，确认需要更新后再执行。
+
+```sh
+npx skills update backlog-workflow -p --source yuyi919/workflow-skills -y
+```
+
+个人也可用 `npx skills add yuyi919/workflow-skills -g` 交互安装全局技能。用 `npx skills list -g` 核对同名版本。项目路由和验收以项目副本为准。
 
 ## 按验收目标组合
 
@@ -66,9 +73,7 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 ## 迁移已有技能
 
-1. 迁移前对照项目内同名技能，将项目专有规则保留在现有项目文档中，例如仓库根目录的 `AGENTS.md`（如有）。
-2. 将指向本地 SKILL.md 的固定路径替换为按名称引用。确认团队和云环境均能加载全局技能，再移除项目中的同名副本，避免覆盖全局版本。
-3. 保留无关的第三方技能和锁文件条目。无需为本技能新建项目级 skills-lock.json。
+对照[迁移和恢复步骤](skills/project-skills-update/references/migration.md)区分项目自有技能、手工副本和已跟踪的外部依赖。项目特例放在本地索引或贡献指南，根目录的 `AGENTS.md` 只补必要入口。保留其他来源及其锁记录，验证格式化和提交钩子不会改写上游内容。
 
 ## 新增与验证
 
@@ -78,10 +83,11 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
-提交前从本仓库根目录运行以下命令，核对发现的技能及描述。
+提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
 
 ```sh
 npx skills add . --list
+node --test tests/*.test.mjs
 ```
 
 ## 许可
