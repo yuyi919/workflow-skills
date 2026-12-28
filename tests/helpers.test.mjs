@@ -14,8 +14,6 @@ function temp(t) {
 const skills = fileURLToPath(new URL("../skills/", import.meta.url))
 
 function run(script, args, { cwd, input, status = 0 } = {}) {
-  // Bun consumes the first separator after the script path.
-  if (process.versions.bun && args[0] === "--") args = ["--", ...args]
   const result = spawnSync(
     process.execPath,
     [join(skills, script), ...args],
@@ -33,6 +31,8 @@ function run(script, args, { cwd, input, status = 0 } = {}) {
 const read = "scoped-read/scripts/read.mjs"
 const delta = "review-delta/scripts/delta.mjs"
 const digest = "verify-digest/scripts/digest.mjs"
+// Only the digest command form needs a leading separator after the script path.
+const commandSeparator = process.versions.bun ? ["--", "--"] : ["--"]
 const fingerprint = (text) => text.match(/fingerprint=([a-f0-9]+)/)[1]
 
 test("scoped-read merges overlapping ranges and only reuses complete results", (t) => {
@@ -105,14 +105,22 @@ test("review-delta separates branch, index and disk, and hashes content beyond l
 test("verify-digest preserves failure, strips ANSI and keeps output bounded", () => {
   const code =
     'console.error("\\x1b[31merror TS1234\\x1b[0m"); console.log("pass\\n".repeat(5000)); process.exitCode = 7'
-  const text = run(digest, ["--", process.execPath, "-e", code], { status: 7 })
+  const text = run(digest, [...commandSeparator, process.execPath, "-e", code], { status: 7 })
   assert.match(text, /exit=7[\s\S]*TS1234/)
   assert.ok(text.length < 3500 && !text.includes("\x1b"))
   assert.match(
     run(digest, ["--stdin"], { input: "passed 3 tests" }),
     /exit=unknown[\s\S]*passed 3 tests/,
   )
-  assert.match(run(digest, ["--", "nonexistent-program-12341234"], { status: 127 }), /exit=127/)
+  assert.match(run(digest, [...commandSeparator, "nonexistent-program-12341234"], { status: 127 }), /exit=127/)
+})
+
+test("verify-digest forwards spaced arguments and downstream separators unchanged", (t) => {
+  const probe = join(temp(t), "print args.mjs")
+  writeFileSync(probe, "console.log(JSON.stringify(process.argv.slice(2)))")
+  const args = ["a b", "--", "--flag"]
+  const output = run(digest, [...commandSeparator, process.execPath, probe, ...args])
+  assert.ok(output.includes(JSON.stringify(args)), output)
 })
 
 test("verify-digest rejects --stdin mixed with a command instead of silently skipping it", () => {

@@ -15,6 +15,14 @@ node "<skill>/scripts/digest.mjs" -- node --test
 node "<skill>/scripts/digest.mjs" -- pnpm run verify
 ```
 
+用 Bun 1.5.0 直接启动脚本时，Bun 会移除脚本路径后的首个 `--`。包装命令时写两个 `--`，让脚本收到一个。仅下游命令使用 Bun 时，Node 启动方式仍只写一个。`--stdin` 直接使用，无需分隔符。
+
+```sh
+bun "<skill>/scripts/digest.mjs" -- -- bun test
+node "<skill>/scripts/digest.mjs" -- bun test
+bun "<skill>/scripts/digest.mjs" --stdin < test.log
+```
+
 Windows 的 pnpm.cmd 用 PowerShell 固定命令，避免拼接外部文本。
 
 ```powershell

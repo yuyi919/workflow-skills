@@ -4,7 +4,9 @@ import { stripVTControlCharacters } from "node:util"
 const args = process.argv.slice(2)
 const stdin = args[0] === "--stdin"
 if (stdin ? args.length !== 1 : args.shift() !== "--" || !args.length)
-  throw Error("node digest.mjs -- program arg ... | node digest.mjs --stdin")
+  throw Error(process.versions.bun
+    ? "bun digest.mjs -- -- program arg ... | bun digest.mjs --stdin"
+    : "node digest.mjs -- program arg ... | node digest.mjs --stdin")
 const child = stdin
   ? null
   : spawn(args.shift(), args, {
