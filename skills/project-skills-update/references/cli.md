@@ -26,6 +26,16 @@ npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json |
   node "$skill_dir/scripts/check.mjs" yuyi919/workflow-skills backlog-workflow
 ```
 
+PowerShell 中要在运行 Node 前保存上游退出码，否则 `$LASTEXITCODE` 只反映最后一条命令。
+
+```powershell
+$skillDir = ".agents/skills/project-skills-update"
+$rows = npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json
+$checkExit = $LASTEXITCODE
+$rows | node "$skillDir/scripts/check.mjs" yuyi919/workflow-skills backlog-workflow
+$scriptExit = $LASTEXITCODE
+```
+
 [check.mjs](../scripts/check.mjs) 仅读取标准输入和当前目录的 v2 `skills-lock.json`，不联网，不安装。可一次提供同一 GitHub 来源的多个技能名。脚本省略原始哈希、远端地址与诊断正文。
 
 | 脚本退出码 | 结果和动作 |
@@ -33,6 +43,8 @@ npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json |
 | 0 | 全部精确匹配，均为 `up_to_date`、无本地修改且无显式 `ref`。仍要检查上游命令是否成功及实际文件差异 |
 | 1 | `outdated` 表示有可用更新。`missing` 先确认删除是否有意。`modified` 或 `modified: true` 先保护本地修改。`explicitRef: true` 先核实跟踪策略 |
 | 2 | 空结果、漏项、多项、同名异源、跳过、失败或格式不符。核对命令、工作目录和锁，不自动重装 |
+
+实测 `skills@1.12.2` 对 `modified` 和 `missing` 仍返回锁记录的 `computedHash`。哈希一致只能核对锁记录，本地差异还要看 `status` 和 `modified`。
 
 管道失败后分别看两端的状态。CLI 也会因有可用更新或本地变更而退出 1。网络错误、缺少凭据或无效输出都不能证明已是最新。非 GitHub 来源、其他锁版本或缺少脚本时，按相同标准手工核对，不能把不支持的结果当作通过。
 

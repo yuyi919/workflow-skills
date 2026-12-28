@@ -34,7 +34,7 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 
 每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
 
-维护者在使用方仓库根目录运行以下示例。需要 Node.js、npx 和 Git。已有同名目录时先核对来源和本地差异，`add` 可能覆盖目录。
+维护者在使用方仓库根目录运行以下示例。需要 Node.js、npx 和 Git。先用 `npx skills --help` 核对参数，按宿主将 `-a codex` 换成 `-a claude-code` 或 `-a cursor`。已有同名目录时先核对来源和本地差异，`add` 可能覆盖目录。
 
 ```sh
 # 列出上游提供的技能
@@ -50,7 +50,7 @@ npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update
 npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update backlog-workflow --copy --no-gitignore -y
 ```
 
-`-p` 选择项目范围。`-a codex` 可按宿主调整。审查实际安装的完整目录和锁记录，再一起提交。锁只记录已安装的版本，后续检查和更新由维护者按需发起。可直接委托“用 `project-skills-update` 只读检查这个项目的技能来源、可用更新和本地差异”。
+`-p` 选择项目范围。审查实际安装的完整目录和锁记录，再一起提交。锁只记录已安装的版本，后续检查和更新由维护者按需发起。可直接委托“用 `project-skills-update` 只读检查这个项目的技能来源、可用更新和本地差异”。
 
 ```sh
 # 已有锁记录的单项检查。先确认命中了目标，保留本地改动
@@ -63,7 +63,14 @@ npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json
 npx skills update backlog-workflow -p --source yuyi919/workflow-skills -y
 ```
 
-个人也可用 `npx skills add yuyi919/workflow-skills -g` 交互安装全局技能。用 `npx skills list -g` 核对同名版本。项目路由和验收以项目副本为准。
+个人也可用 `-g` 全局安装通用技能。用 `npx skills list -g` 核对同名版本。项目路由和验收以项目副本为准。
+
+```sh
+npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
+
+# 更新该来源的全部全局技能
+npx skills update -g --source yuyi919/workflow-skills -y
+```
 
 ## 按验收目标组合
 
@@ -79,6 +86,8 @@ npx skills update backlog-workflow -p --source yuyi919/workflow-skills -y
 
 在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 `name`，用双引号包裹 `description`。写清适用任务、关键术语和容易混淆的边界。主文档保留决策步骤，长示例放在技能目录的 `references/` 下，以相对链接引用。单独安装时也应能找到所需信息。
 
+可选的 `agents/openai.yaml` 用于设置 Codex 界面的显示名和简短说明。技能的触发条件和操作步骤应完整写在 `SKILL.md` 中。
+
 每个技能在自己的根目录附带 `LICENSE`，并在 YAML 文件头声明 `license: MIT`。改编第三方技能时注明来源与版本，保留原许可和版权声明。
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
@@ -87,7 +96,7 @@ npx skills update backlog-workflow -p --source yuyi919/workflow-skills -y
 
 ```sh
 npx skills add . --list
-node --test tests/*.test.mjs
+node --test
 ```
 
 ## 许可

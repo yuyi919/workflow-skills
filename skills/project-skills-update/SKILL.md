@@ -1,6 +1,6 @@
 ---
 name: project-skills-update
-description: "用 npx skills 盘点、接入、迁移、更新或验收仓库内的 Agent 技能（project skills, skills-lock.json, skill updates）。适用于从手工副本迁入、按来源更新、保留项目专属规则、核对 AGENTS.md 入口与提交后漂移。仅询问或审计时只读。日常使用某项技能、升级项目依赖、维护技能源代码本身不触发。"
+description: "用 npx skills 盘点、接入、迁移、更新或验收仓库内的 Agent 技能（project skills, skills-lock.json, skill updates）。适用于从手工副本迁入、按来源更新、保留项目专属规则、核对 AGENTS.md 入口与提交后漂移。仅询问或审计时只读。日常使用某项技能、升级项目依赖、维护技能源代码本身不触发。仅治理 AGENTS.md 或 CLAUDE.md 时可用 repo-guardrails。"
 license: MIT
 ---
 
@@ -23,7 +23,7 @@ license: MIT
 
 ## 安装或更新
 
-以下是项目级 Codex 示例。按实参替换来源和名称，不默认安装示例。只处理获准范围，多个来源分开执行。不要自动使用全局范围、通配、`--all`、`--discover` 或 `--prune`。
+以下是项目级 Codex 示例。按项目替换来源、技能名和宿主（`-a`），不默认安装示例。只处理获准范围，多个来源分开执行。不要自动使用全局范围、通配、`--all`、`--discover` 或 `--prune`。
 
 **首次接入**先查 `npx skills add yuyi919/workflow-skills --list`。对已有目录，先在临时项目执行同一安装并比较全文、脚本、许可和引用。迁出项目约定并确认覆盖范围后，才在目标项目执行。
 
