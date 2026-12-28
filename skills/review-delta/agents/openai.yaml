@@ -1,0 +1,3 @@
+interface:
+  display_name: "增量审查"
+  short_description: "按 Git 基线区分提交与工作区改动，只追踪新增审查范围"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Codex 用量复盘"
+  short_description: "按时间窗核算本地 Token，分开核对云端操作与缓存"
