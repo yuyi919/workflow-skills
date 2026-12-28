@@ -4,7 +4,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
-import { zstdCompressSync } from "node:zlib"
+import { fileURLToPath } from "node:url"
+import * as zlib from "node:zlib"
 import { cloudAudit } from "../skills/codex-usage-audit/scripts/cloud.mjs"
 
 const until = "2025-02-02T00:00:00Z"
@@ -29,11 +30,11 @@ function audit(t, files, status = 0) {
   for (const dir of ["sessions", "archived_sessions"]) mkdirSync(join(home, dir))
   for (const [name, rows] of Object.entries(files)) {
     const data = Buffer.from(rows.map((row) => JSON.stringify(row)).join("\n"))
-    writeFileSync(join(home, name), name.endsWith(".zst") ? zstdCompressSync(data) : data)
+    writeFileSync(join(home, name), name.endsWith(".zst") ? zlib.zstdCompressSync(data) : data)
   }
   const result = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, "../skills/codex-usage-audit/scripts/audit.mjs"), "1", until, home],
+    [fileURLToPath(new URL("../skills/codex-usage-audit/scripts/audit.mjs", import.meta.url)), "1", until, home],
     { encoding: "utf8", timeout: 15000 },
   )
   assert.ifError(result.error)
@@ -55,7 +56,7 @@ test("usage avoids double-counting archived, inherited and endpoint records", (t
   ]
   const result = audit(t, {
     "sessions/p.jsonl": rows,
-    "archived_sessions/p.jsonl.zst": rows,
+    "archived_sessions/p.jsonl": rows,
     "sessions/c.jsonl": [
       meta("child"),
       { ...record("fork"), payload: { thread_id: "parent", usage } },
@@ -72,6 +73,14 @@ test("usage avoids double-counting archived, inherited and endpoint records", (t
     reasoning: 4,
   })
   assert.equal(result.byOperation.read.requests, 1)
+})
+
+test("usage reads Zstandard archives", {
+  skip: typeof zlib.zstdCompressSync !== "function" || typeof zlib.createZstdDecompress !== "function"
+    ? "Zstandard unavailable" : false,
+}, (t) => {
+  const result = audit(t, { "archived_sessions/p.jsonl.zst": [meta("parent"), record("r1")] })
+  assert.equal(result.totals.total, 12)
 })
 
 test("legacy mode accounts for deltas, not the full pre-window total", (t) => {

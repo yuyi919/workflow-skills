@@ -2,8 +2,9 @@ import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
 import { dirname, join, resolve, sep } from "node:path"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
 
-const root = resolve(import.meta.dirname, "..")
+const root = fileURLToPath(new URL("../", import.meta.url))
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n")
 const names = readdirSync(join(root, "skills")).sort()
 
@@ -18,7 +19,7 @@ for (const name of names) {
   test(`${name} ships its metadata, license and local references`, () => {
     const dir = join(root, "skills", name)
     const entries = readdirSync(dir, { recursive: true, withFileTypes: true })
-    const files = entries.filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name))
+    const files = entries.filter((f) => f.isFile()).map((f) => join(f.parentPath ?? f.path, f.name))
     assert.ok(!entries.some((entry) => entry.isSymbolicLink()), "copy must work without symlinks")
     assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     const body = read(join(dir, "SKILL.md"))

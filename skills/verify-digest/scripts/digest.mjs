@@ -73,8 +73,7 @@ function line(raw) {
   previous = s
 }
 const streams = stdin ? [process.stdin] : [child.stdout, child.stderr]
-for (const stream of streams)
-  createInterface({ input: stream, crlfDelay: Infinity }).on("line", line)
+const readers = streams.map(input => createInterface({ input, crlfDelay: Infinity }).on("line", line))
 function finish(code) {
   const result = [],
     used = new Set()
@@ -114,7 +113,7 @@ function finish(code) {
   if (result.length) console.log(result.join("\n"))
   process.exitCode = code ?? 0
 }
-if (stdin) process.stdin.once("end", () => finish(null))
+if (stdin) readers[0].once("close", () => finish(null))
 else {
   let failed = false
   child.on("error", (e) => {

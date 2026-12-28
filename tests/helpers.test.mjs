@@ -4,16 +4,21 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
 
 function temp(t) {
   const dir = mkdtempSync(join(tmpdir(), "skills-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }
+const skills = fileURLToPath(new URL("../skills/", import.meta.url))
+
 function run(script, args, { cwd, input, status = 0 } = {}) {
+  // Bun consumes the first separator after the script path.
+  if (process.versions.bun && args[0] === "--") args = ["--", ...args]
   const result = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, "../skills", script), ...args],
+    [join(skills, script), ...args],
     {
       encoding: "utf8",
       cwd,
@@ -185,7 +190,7 @@ test("review-delta never reuses a worktree fingerprint during an unresolved merg
   assert.match(git("ls-files", "-u"), /conflict.txt/)
   const result = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, "../skills", delta), "--seen", "abc"],
+    [join(skills, delta), "--seen", "abc"],
     {
       cwd,
       encoding: "utf8",
