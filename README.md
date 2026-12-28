@@ -9,7 +9,7 @@
 | 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
-| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，命令示例基于 1.57.4 |
+| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，分诊 Issue、区分 Draft 与 Task、并行分派与交接 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
 | 使用 Effect | [effect-ts](skills/effect-ts/SKILL.md) | 在项目中接入和使用 Effect v4 |
 | 升级 Effect | [effect-v3-to-v4](skills/effect-v3-to-v4/SKILL.md) | 将已有 v3 项目迁移至 v4 |
