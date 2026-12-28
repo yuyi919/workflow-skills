@@ -1,6 +1,6 @@
 # Workflow Skills
 
-在这里维护跨项目工作流。每个开发环境全局安装一次，业务仓库只保留项目规则和专属技能。
+这里维护跨项目工作流。维护者用 `npx skills` 将需要的技能与 `skills-lock.json` 一起提交到使用方仓库。其他人检出后直接使用，无需额外克隆上游或在每次拉取时重装。
 
 ## 选择技能
 
@@ -9,7 +9,8 @@
 | 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
-| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 已采用 Backlog.md 的项目，分诊 Issue、区分 Draft 与 Task、并行分派与交接 |
+| 维护项目技能 | [project-skills-update](skills/project-skills-update/SKILL.md) | 用 npx skills 安装、迁移和更新外部技能，核对项目锁与本地差异 |
+| 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 在已采用 Backlog.md 的项目中查询或维护任务记录，包括分诊、分派、交接和验收核销 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
 | 使用 Effect | [effect-ts](skills/effect-ts/SKILL.md) | 在项目中接入和使用 Effect v4 |
 | 升级 Effect | [effect-v3-to-v4](skills/effect-v3-to-v4/SKILL.md) | 将已有 v3 项目迁移至 v4 |
@@ -33,30 +34,51 @@ oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/ef
 
 每个技能都可单独安装。文中提到的其他技能是可选分工，缺少时直接用当前技能给出的步骤和项目已有工具，不自动补装。
 
-安装前请确保环境中有 Node.js、npx 和 Git。
+维护者在使用方仓库根目录运行以下示例。需要 Node.js、npx 和 Git。先用 `npx skills --help` 核对参数，按宿主将 `-a codex` 换成 `-a claude-code` 或 `-a cursor`。已有同名目录时先核对来源和本地差异，`add` 可能覆盖目录。
 
 ```sh
-# 查看技能
+# 列出上游提供的技能
 npx skills add yuyi919/workflow-skills --list
 
-# 交互选择技能和宿主，省略 -a 时由 CLI 检测或提示选择
-npx skills add yuyi919/workflow-skills -g
+# 单独安装维护技能
+npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update --copy --no-gitignore -y
+```
 
-# 示例：只为 Codex 安装两个全栈开发技能
+已采用 Backlog.md 的项目如果希望两项一起安装，可以改用下面这条命令。
+
+```sh
+npx skills add yuyi919/workflow-skills -p -a codex --skill project-skills-update backlog-workflow --copy --no-gitignore -y
+```
+
+`-p` 选择项目范围。审查实际安装的完整目录和锁记录，再一起提交。锁只记录已安装的版本，后续检查和更新由维护者按需发起。可直接委托“用 `project-skills-update` 只读检查这个项目的技能来源、可用更新和本地差异”。
+
+```sh
+# 已有锁记录的单项检查。先确认命中了目标，保留本地改动
+npx skills check backlog-workflow -p --source yuyi919/workflow-skills --json
+```
+
+空结果不能证明已是最新。核对来源、名称、锁中的跟踪分支和本地差异，确认需要更新后再执行。
+
+```sh
+npx skills update backlog-workflow -p --source yuyi919/workflow-skills -y
+```
+
+个人也可用 `-g` 全局安装通用技能。用 `npx skills list -g` 核对同名版本。项目路由和验收以项目副本为准。
+
+```sh
 npx skills add yuyi919/workflow-skills -g -a codex --skill effect-ts orpc -y
 
-# 或将全部技能全局安装到 Codex
-npx skills add yuyi919/workflow-skills -g -a codex --skill '*' -y
-
-# 只更新从此仓库安装的全局技能
+# 更新该来源的全部全局技能
 npx skills update -g --source yuyi919/workflow-skills -y
 ```
 
-`-a` 用于指定宿主，可按需换成 `claude-code` 等受支持的名称。先运行 `npx skills --help` 核对当前 CLI 的选项。
+## 何时使用 backlog-workflow
 
-如果之前从其他来源安装过同名技能，请先用 `npx skills list -g` 核对，按需选择安装范围，避免覆盖已有版本。
+`SKILL.md` 说明技能适合处理哪些任务。`AGENTS.md` 规定本仓库哪些工作必须进入任务管理流程。已采用 Backlog.md 的仓库可按需加入以下约定。
 
-全局锁文件由 CLI 在用户目录维护。更新按需执行。新增技能用 add 安装。只安装一个技能时，将 `'*'` 换成技能名。临时云环境可在环境初始化时执行安装命令。
+> 查询任务记录，或涉及正式任务的认领、建单、状态变更或验收核销时，使用 `backlog-workflow`。日常查阅、分析与临时讨论无需启动任务流程。
+
+例如，单独跑测试、评审 PR 或请多个 Agent 分析架构时，跳过该技能。需要根据测试结果核销任务的 AC/DoD、按任务分派工作或追溯 Backlog 中的决策时再使用。若仓库要求正式开发前必须建单，在本仓库的 `AGENTS.md` 中写明适用范围即可。
 
 ## 按验收目标组合
 
@@ -66,22 +88,23 @@ npx skills update -g --source yuyi919/workflow-skills -y
 
 ## 迁移已有技能
 
-1. 迁移前对照项目内同名技能，将项目专有规则保留在现有项目文档中，例如仓库根目录的 `AGENTS.md`（如有）。
-2. 将指向本地 SKILL.md 的固定路径替换为按名称引用。确认团队和云环境均能加载全局技能，再移除项目中的同名副本，避免覆盖全局版本。
-3. 保留无关的第三方技能和锁文件条目。无需为本技能新建项目级 skills-lock.json。
+对照[迁移和恢复步骤](skills/project-skills-update/references/migration.md)区分项目自有技能、手工副本和已跟踪的外部依赖。项目特例放在本地索引或贡献指南，根目录的 `AGENTS.md` 只补必要入口。保留其他来源及其锁记录，验证格式化和提交钩子不会改写上游内容。
 
 ## 新增与验证
 
 在 `skills/<name>/SKILL.md` 的 YAML 文件头填写与目录一致的 `name`，用双引号包裹 `description`。写清适用任务、关键术语和容易混淆的边界。主文档保留决策步骤，长示例放在技能目录的 `references/` 下，以相对链接引用。单独安装时也应能找到所需信息。
 
+可选的 `agents/openai.yaml` 用于设置 Codex 界面的显示名和简短说明。技能的触发条件和操作步骤应完整写在 `SKILL.md` 中。
+
 每个技能在自己的根目录附带 `LICENSE`，并在 YAML 文件头声明 `license: MIT`。改编第三方技能时注明来源与版本，保留原许可和版权声明。
 
 引用使用方的文档时，说明用途和查找范围，例如“若仓库根目录有 `AGENTS.md`，请阅读其中的验收约定”。不要从技能安装目录推算项目路径。文档缺失时，说明如何通过脚本、配置或 CI 核实做法。任务前缀、目录和命令以使用方的实际配置为准。
 
-提交前从本仓库根目录运行以下命令，核对发现的技能及描述。
+提交前从本仓库根目录运行以下命令，核对发现的技能及描述并运行测试。
 
 ```sh
 npx skills add . --list
+node --test
 ```
 
 ## 许可
