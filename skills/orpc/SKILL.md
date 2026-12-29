@@ -19,12 +19,14 @@ license: MIT
 ## 服务端与客户端
 
 1. 用 Standard Schema 在运行时校验输入。用 `.output(...)` 约束对外结果，用 `.errors(...)` 声明可公开的业务失败。通过中间件构建按请求隔离的上下文，检查身份和目标资源权限。
-2. 用普通对象组织路由。按运行时选择适配器，例如 Fetch 应用使用 `@orpc/server/fetch` 的 `RPCHandler`，传入前缀和请求上下文。未匹配的请求交还宿主路由。服务端内部调用可用 `call` 或 `createRouterClient` 并传入等价上下文。
+2. 用普通对象组织路由。对照[适配器示例](references/v2.md)，按宿主选择 `@orpc/server/node` 或 `@orpc/server/fetch` 等入口。由 `RPCHandler` 匹配前缀和过程，未命中时交还宿主。服务端内部调用可用 `call` 或 `createRouterClient` 并传入等价上下文。
 3. 浏览器用 `@orpc/client/fetch` 的 `RPCLink`，分别设置 `origin` 和与服务端前缀匹配的路径 `url`。用 `createORPCClient` 创建客户端，以 `RouterClient<typeof router>` 标注类型。只按类型导入服务端路由，检查浏览器产物未打入服务端实现。
+
+原生 [Node HTTP](https://orpc.dev/docs/adapters/node-http) 可直接调用 `const { matched } = await handler.handle(req, res, { prefix, context })`。命中后立即返回，包括 oRPC 已响应的校验错误。未命中时按宿主约定处理健康检查、API 404 和静态资源。已有框架的统一鉴权等前置处理应保留。另加路由层前，先指出直接接入缺少的能力。
 
 ## 使用 Effect v4
 
-先读 [oRPC 官方 Effect 集成](https://orpc.dev/docs/integrations/effect)，再按需参照 [Effect v4 全栈示例](references/effect-v4.md)。
+`@orpc/effect` 负责在过程和中间件中执行 Effect，不要求使用 Effect HTTP 路由。先读 [oRPC 官方 Effect 集成](https://orpc.dev/docs/integrations/effect)，再按需参照 [Effect v4 全栈示例](references/effect-v4.md)。
 
 - 用 `@orpc/effect` 的 `handlerGen` 和 `middlewareGen` 在生成器中组合 Effect。引入 `@orpc/effect/extensions/effect` 后也可使用 `.effect(...)`。将可预期失败映射到已声明的错误。
 - 用 `WithEffectContext` 约束服务，在请求上下文的 `'effect/context'` 中提供实际服务。避免在 `'effect/wrap'` 里提供 Layer，否则每次运行中间件和处理器都可能重复构建。
