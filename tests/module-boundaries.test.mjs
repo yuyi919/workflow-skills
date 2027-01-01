@@ -24,7 +24,7 @@ function project(t) {
     assert.equal(r.status, status, r.stderr || r.stdout)
     return JSON.parse(r.stdout)
   }
-  return { put, config, run, check }
+  return { cwd, put, config, run, check }
 }
 
 test("short decision guide routes adjacent work and includes independent review", () => {
@@ -168,4 +168,16 @@ test("historical imports belong to their original layers", t => {
   const r = check(1)
   assert.equal(r.stale.length, 1)
   assert.equal(r.findings[0].from, "host")
+})
+
+test("file and component order are stable across host locale settings", t => {
+  const { cwd, put, check } = project(t)
+  for (const path of ["src/z.ts", "src/ä.ts"]) put(path, 'import "./z"\nimport "./ä"')
+  const r = check(1)
+  assert.deepEqual(r.cycles.value, [["src/ä.ts", "src/z.ts"]])
+  const otherLocale = spawnSync(process.execPath, [script, "--json"], {
+    cwd, encoding: "utf8", env: { ...process.env, LANG: "sv_SE.UTF-8", LC_ALL: "sv_SE.UTF-8" },
+  })
+  assert.equal(otherLocale.status, 0, otherLocale.stderr)
+  assert.deepEqual(JSON.parse(otherLocale.stdout), r)
 })

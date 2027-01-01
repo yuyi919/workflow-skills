@@ -31,12 +31,13 @@ function components(paths, edges) {
       group.push(node)
       for (const to of back.get(node)) if (seen.delete(to)) stack.push(to)
     }
-    if (group.length > 1 || graph.get(start).includes(start)) groups.push(group.sort())
+    if (group.length > 1 || graph.get(start).includes(start))
+      groups.push(group.sort((a, b) => a.localeCompare(b, "en")))
   }
   const byPath = new Map()
   for (const group of groups) for (const path of group) byPath.set(path, group)
   return {
-    groups: groups.sort((a, b) => a[0].localeCompare(b[0])),
+    groups: groups.sort((a, b) => a[0].localeCompare(b[0], "en")),
     contains: ({path, target}) => byPath.has(path) && byPath.get(path) === byPath.get(target),
   }
 }

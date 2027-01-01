@@ -25,7 +25,7 @@ function sources({ roots = ["."], exclude = [] }) {
     }
     walk(root)
   }
-  return [...paths].sort()
+  return [...paths].sort((a, b) => a.localeCompare(b, "en"))
 }
 
 function resolveLocal(path, id, paths) {
