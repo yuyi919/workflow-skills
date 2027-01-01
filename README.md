@@ -9,6 +9,7 @@
 | 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
+| 设计目录分层与模块边界 | [module-boundaries](skills/module-boundaries/SKILL.md) | 按能力与变化轴划定目录、L0–L3 函数分层、公开入口与依赖方向，支持各仓库本地化校准和 TS 粗筛 |
 | 维护项目技能 | [project-skills-update](skills/project-skills-update/SKILL.md) | 用 npx skills 安装、迁移和更新外部技能，核对项目锁与本地差异 |
 | 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 在已采用 Backlog.md 的项目中查询或维护任务记录，包括分诊、分派、交接和验收核销 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
