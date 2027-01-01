@@ -9,6 +9,7 @@
 | 还在探索方向 | [brainstorming](skills/brainstorming/SKILL.md) | 从场景出发比较方案，明确取舍和验收条件 |
 | 已有方案需要检验 | [grilling](skills/grilling/SKILL.md) | 按决策依赖分轮追问，支持 grill-me 和 grill-with-docs 的使用场景 |
 | 团队对同一个词有不同理解 | [domain-modeling](skills/domain-modeling/SKILL.md) | 用反例划分上下文，整理术语、业务规则和决策 |
+| 设计模块与治理平铺 | [module-boundaries](skills/module-boundaries/SKILL.md) | 按能力确定目录归属、纯函数分工和依赖方向，结合 TS 粗筛与独立复核，支持仓库级调优 |
 | 维护项目技能 | [project-skills-update](skills/project-skills-update/SKILL.md) | 用 npx skills 安装、迁移和更新外部技能，核对项目锁与本地差异 |
 | 跟踪实施 | [backlog-workflow](skills/backlog-workflow/SKILL.md) | 在已采用 Backlog.md 的项目中查询或维护任务记录，包括分诊、分派、交接和验收核销 |
 | 构建与验证 | [vite-plus-workflow](skills/vite-plus-workflow/SKILL.md) | Vite+、工作区任务、缓存、测试和 CI |
@@ -29,6 +30,8 @@
 前三项分别改编自 [Superpowers](https://github.com/obra/superpowers) 和 [Matt Pocock 的技能库](https://github.com/mattpocock/skills)。它们可独立使用，如何安排执行由宿主决定。Effect 和 oRPC 技能基于 [Effect 官方技能](https://github.com/Effect-TS/skills) 和 [oRPC 官方技能](https://github.com/middleapi/orpc/tree/main/skills) 适配；代码探索、TypeScript 类型设计、变更影响分析、回归测试、代码审查、仓库门禁与性能核查技能改编自 [pstack](https://github.com/backnotprop/pstack)（`b504150`，MIT 许可），来源和许可随各技能分发。
 
 oRPC 技能以 v2 为目标。[Effect v4 集成示例](skills/orpc/references/effect-v4.md)使用官方 `@orpc/effect`，演示从服务注入、Schema 校验到客户端按错误码恢复的完整调用。
+
+模块边界技能改编自 [StateClause 的项目技能](https://github.com/yuyi919/stateclause/tree/97b6ff1c446a6d8f025f6d9268cbe13b0b4486f5/.agents/skills/module-boundaries)，沿用 MIT 许可。使用方将调优文件保存在项目根的 `.agents/module-boundaries/`，随上游更新的文件只放在安装目录。首次接入见[校准指南](skills/module-boundaries/references/calibration-guide.md)。
 
 ### 上下文与执行效率
 
