@@ -23,7 +23,42 @@ function runAudit(cwd, args = []) {
   return spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" })
 }
 
-test("module-boundaries distinguishes value cycles from type cycles and enforces layer/entry rules", () => {
+test("module-boundaries detects cycles through compact static imports and re-exports", () => {
+  const dir = makeRepo({
+    "a.ts": 'import"./b.js"\nexport const a = 1\n',
+    "b.ts": 'import{ c }from"./c.js"\nexport const b = () => c\n',
+    "c.ts": 'export*from"./d.js"\n',
+    "d.ts": 'export{ a as c }from"./a.js"\n',
+  })
+  try {
+    const res = runAudit(dir, ["--json", "--check"])
+    assert.equal(res.status, 1)
+    const report = JSON.parse(res.stdout)
+    assert.deepEqual(report.cycles.value, [["a.ts", "b.ts", "c.ts", "d.ts"]])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("module-boundaries keeps a default import named type in the value cycle", () => {
+  const dir = makeRepo({
+    "a.ts": 'import type from "./b.js"\nexport const a = () => type()\nexport type A = string\n',
+    "b.ts": 'import "./a.js"\nimport type{ C } from "./c.js"\nexport default function b(): C { return "b" }\n',
+    "c.ts": 'export type{ A as C } from "./a.js"\n',
+  })
+  try {
+    const res = runAudit(dir, ["--json", "--check"])
+    assert.equal(res.status, 1)
+    const report = JSON.parse(res.stdout)
+    assert.deepEqual(report.cycles.value, [["a.ts", "b.ts"]])
+    assert.deepEqual(report.cycles.all, [["a.ts", "b.ts", "c.ts"]])
+    assert.equal(report.findings.filter(f => f.rule === "cycle-type" && f.kind === "type").length, 2)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("module-boundaries detects value cycles and enforces layer/entry rules", () => {
   const dir = makeRepo({
     "boundaries.config.json": JSON.stringify({
       version: 1,
